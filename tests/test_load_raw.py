@@ -106,6 +106,10 @@ def test_build_dataset_end_to_end(tmp_path, monkeypatch, capsys):
         ("JOB_TYPES_MAPPING_CSV", "reports_dir", "map.csv"),
         ("IT_FILTER_AUDIT_MD", "reports_dir", "audit.md"),
         ("COLLECTION_REPORT_MD", "reports_dir", "report.md"),
+        ("IT_BASELINE_CSV", "reports_dir", "baseline.csv"),
+        ("IT_TAG_ONLY_REVIEW_MD", "reports_dir", "it_tag_only.md"),
+        ("LABEL_COOCCURRENCE_MD", "reports_dir", "cooc.md"),
+        ("IT_REVIEW_MAIN_MD", "reports_dir", "review_main.md"),
     ]:
         monkeypatch.setattr(config, attr, tmp_path / base / fname)
     assert build_dataset.main([]) == 0
@@ -119,3 +123,6 @@ def test_build_dataset_end_to_end(tmp_path, monkeypatch, capsys):
     report = config.COLLECTION_REPORT_MD.read_text(encoding="utf-8")
     assert "| **FINAL main rows** | **2** |" in report
     assert "NOT reached" in report
+    assert (tmp_path / "reports_dir" / "cooc.md").exists()
+    assert (tmp_path / "reports_dir" / "review_main.md").exists()
+    assert not (tmp_path / "reports_dir" / "it_tag_only.md").exists()  # no baseline frozen

@@ -27,6 +27,10 @@ VOCAB_TAGS_CSV = REPORTS_DIR / "vocab_tags.csv"
 JOB_TYPES_MAPPING_CSV = REPORTS_DIR / "job_types_mapping.csv"
 IT_FILTER_AUDIT_MD = REPORTS_DIR / "it_filter_audit.md"
 COLLECTION_REPORT_MD = REPORTS_DIR / "collection_report.md"
+IT_BASELINE_CSV = REPORTS_DIR / "it_filter_before_review.csv"
+IT_TAG_ONLY_REVIEW_MD = REPORTS_DIR / "it_tag_only_review.md"
+LABEL_COOCCURRENCE_MD = REPORTS_DIR / "label_cooccurrence.md"
+IT_REVIEW_MAIN_MD = REPORTS_DIR / "it_filter_review_main.md"
 
 # ---------------------------------------------------------------------------
 # Collection
@@ -99,8 +103,11 @@ OTHER_ADDED: list[str] = [
 # Tag rule: exact match of the normalized tag.
 # "engineering" is deliberately NOT here (it also covers mechanical and
 # materials engineering).
+# The bare tag "it" was removed after the user's review on 2026-10-10 (Fix 1):
+# it also sits on clearly non-IT postings ("Kuvertieroperator",
+# "Absicherungsspezialist - Kredit"); see reports/it_tag_only_review.md.
 IT_TAGS_SEED = [
-    "software development", "data science", "information technology", "it",
+    "software development", "data science", "information technology",
     "devops", "computer science", "programming", "web development",
     "mobile development", "data engineering", "machine learning",
     "artificial intelligence", "cyber security", "it security",
@@ -175,10 +182,22 @@ TITLE_IT_TERMS_ADDED: list[str] = [
     "cloud operations", "cloud platform", "cloud native", "kubernetes", "analytics engineer",
     "data architect", "data platform", "database", "solution architect", "solutions architect",
     "erp consultant", "tech lead", "techlead", "founding engineer",
+    # Fix 1 (review 2026-10-10): clearly IT roles among the postings whose only
+    # IT signal was the bare tag "it" (reports/it_tag_only_review.md). Not added
+    # (mixed): AI-labelled roles, "data center" (also construction project
+    # leads), "systems engineer" alone, "storage", "hosting".
+    "firewall", "linux", "microsoft 365", "azure", "vmware", "ruby on rails", "python",
+    "level support", "1st level", "2nd level", "3rd level", "managed services",
+    "systemadministration", "atlassian", "microsoft dynamics", "dynamics 365", "infor ln",
+    "solution architekt", "solutions architekt", "enterprise architect", "enterprise architekt",
+    # Fix 3 (review 2026-10-10): security roles.
+    "threat intelligence", "soc analyst", "soc engineer", "security operations center",
+    "penetration test", "pentest", "incident response",
 ]
 # Whole-word additions: every title with the word "SAP" in this sample is an
 # SAP role (consultant, developer, tester, architect, SAP project manager).
-TITLE_IT_WHOLE_WORDS_ADDED: list[str] = ["sap"]
+# Fix 1: edv (= IT in German), m365, dba, isms, erp, oracle.
+TITLE_IT_WHOLE_WORDS_ADDED: list[str] = ["sap", "edv", "m365", "dba", "isms", "erp", "oracle"]
 
 # Case-SENSITIVE token "IT" as a standalone word or prefix ("IT-Administrator",
 # "IT Support"); the English word "it" never matches.

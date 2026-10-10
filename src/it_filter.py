@@ -30,27 +30,39 @@ _TITLE_IT_RX = _alternation(
 # "IT-Administrator" and "IT Support" match, "it", "ITALY" and "Edit" do not.
 _LETTER = r"[^\W\d_]"
 _IT_TOKEN_RX = re.compile(rf"(?<!{_LETTER}){re.escape(config.TITLE_IT_UPPER_TOKEN)}(?!{_LETTER})")
+# Exception phrases. A stem also removes the rest of its word
+# ("Vertriebsmitarbeiter", "Business Developer"), so the remaining text keeps
+# only the other words of the title.
 _EXCEPTION_RX = _alternation(
-    [phrase_pattern(t) for t in config.TITLE_NON_IT_EXCEPTION_STEMS_SEED
+    [phrase_pattern(t) + r"\w*" for t in config.TITLE_NON_IT_EXCEPTION_STEMS_SEED
      + config.TITLE_NON_IT_EXCEPTIONS_ADDED]
     + [phrase_pattern(t, right=True) for t in config.TITLE_NON_IT_EXCEPTION_WHOLE_WORDS_SEED]
 )
 
+VETO_PREFIX = "exception:"
+
 
 def title_check(title) -> tuple[bool, str]:
-    """(is IT by title, detail). Exceptions keep the title NON-IT."""
+    """(is IT by title, detail).
+
+    (a) exception phrases (sales, vertrieb, business development, ...) are
+    removed from the title; (b) IT terms are searched in the remaining text;
+    (c) if an exception phrase was present and the remaining text has no IT
+    term, detail starts with "exception:" and is_it() treats the posting as
+    NON-IT regardless of its tags.
+    """
     title = "" if title is None or (isinstance(title, float) and pd.isna(title)) else str(title)
     title = re.sub(r"\s+", " ", title).strip()
-    if _EXCEPTION_RX is not None:
-        m = _EXCEPTION_RX.search(title)
-        if m:
-            return False, f"exception:{m.group(0)}"
-    m = _TITLE_IT_RX.search(title)
+    removed = [m.group(0) for m in _EXCEPTION_RX.finditer(title)] if _EXCEPTION_RX else []
+    rest = _EXCEPTION_RX.sub(" ", title) if removed else title
+    note = f" (after removing {', '.join(removed)})" if removed else ""
+    m = _TITLE_IT_RX.search(rest)
     if m:
-        return True, f"term:{m.group(0)}"
-    m = _IT_TOKEN_RX.search(title)
-    if m:
-        return True, "token:IT"
+        return True, f"term:{m.group(0)}{note}"
+    if _IT_TOKEN_RX.search(rest):
+        return True, f"token:IT{note}"
+    if removed:
+        return False, VETO_PREFIX + ", ".join(removed)
     return False, ""
 
 
@@ -60,9 +72,15 @@ def tag_check(tags) -> tuple[bool, str]:
 
 
 def is_it(title, tags) -> tuple[bool, str]:
-    """(is IT, reason) with reason in "tag", "title", "both", "non-IT"."""
+    """(is IT, reason) with reason in "tag", "title", "both", "non-IT".
+
+    A title with an exception phrase and no IT term in the rest is NON-IT
+    even when its tags are IT tags.
+    """
+    by_title, detail = title_check(title)
+    if detail.startswith(VETO_PREFIX):
+        return False, "non-IT"
     by_tag, _ = tag_check(tags)
-    by_title, _ = title_check(title)
     if by_tag and by_title:
         return True, "both"
     if by_tag:
@@ -102,7 +120,9 @@ def audit_markdown(filtered: pd.DataFrame) -> str:
         ["tag", "title", "both", "non-IT"], fill_value=0)
     non_it = filtered[~filtered["is_it"]]
     it = filtered[filtered["is_it"]]
-    vetoed = filtered[filtered["it_title_detail"].str.startswith("exception:")]
+    vetoed = filtered[filtered["it_title_detail"].str.startswith(VETO_PREFIX)]
+    exc_but_it = filtered[filtered["it_title_detail"].str.contains("(after removing", regex=False)]
+    veto_beats_tag = vetoed[vetoed["tags"].map(lambda t: tag_check(t)[0])]
 
     tag_counts: Counter = Counter()
     for tags in non_it["tags"]:
@@ -120,9 +140,10 @@ def audit_markdown(filtered: pd.DataFrame) -> str:
         "(all unique postings, every label). The filter uses only title and tags.\n",
         f"## Counts by reason (n = {n})\n",
         _md_table(pd.DataFrame({"reason": reasons.index, "n_postings": reasons.values})),
-        f"Titles kept NON-IT by an exception word (business development, sales, vertrieb, "
-        f"...): {len(vetoed)} postings ({int((vetoed['is_it']).sum())} of them still IT "
-        "through the tag rule).\n",
+        f"Titles with an exception word (business development, sales, vertrieb, ...) and no "
+        f"IT term in the rest of the title: {len(vetoed)} postings, all NON-IT; "
+        f"{len(veto_beats_tag)} of them have IT tags that are overruled. Titles with an "
+        f"exception word AND an IT term in the rest: {len(exc_but_it)} postings (IT).\n",
         "## 40 most frequent tags among NON-IT postings\n",
         _md_table(top_tags),
         "## 40 random NON-IT titles (random_state=42)\n",
@@ -130,7 +151,9 @@ def audit_markdown(filtered: pd.DataFrame) -> str:
         "## 40 random IT titles (random_state=42)\n",
         _md_table(sample_titles(it, ["title", "it_reason", "it_tag_hits", "it_title_detail"])),
         "## Titles kept NON-IT by an exception (up to 40, random_state=42)\n",
-        _md_table(sample_titles(vetoed, ["title", "it_title_detail", "is_it"])),
+        _md_table(sample_titles(vetoed, ["title", "it_title_detail", "it_tag_hits"])),
+        "## Exception word but IT term in the rest of the title (up to 40, random_state=42)\n",
+        _md_table(sample_titles(exc_but_it, ["title", "it_title_detail"])),
         "## Words added beyond the seed lists\n",
         f"- IT tags added: {config.IT_TAGS_ADDED or 'none'}\n",
         f"- Title IT terms added: {config.TITLE_IT_TERMS_ADDED or 'none'}\n",
@@ -146,18 +169,26 @@ def audit_markdown(filtered: pd.DataFrame) -> str:
         f"compounds too: {config.TITLE_IT_INFIX_SEED} (\"Anwendungsentwickler\").\n",
         "- \"IT\" is case-sensitive and must not touch other letters "
         "(\"IT-Administrator\", \"IT Support\").\n",
-        "- Exceptions are checked first and keep the title NON-IT: stems "
-        f"{config.TITLE_NON_IT_EXCEPTION_STEMS_SEED} and whole words "
-        f"{config.TITLE_NON_IT_EXCEPTION_WHOLE_WORDS_SEED} (\"sales\" does not match "
-        "\"Salesforce\").\n",
+        "- Exceptions: the stems "
+        f"{config.TITLE_NON_IT_EXCEPTION_STEMS_SEED} (with the rest of their word) and the "
+        f"whole words {config.TITLE_NON_IT_EXCEPTION_WHOLE_WORDS_SEED} are removed from the "
+        "title (\"sales\" does not match \"Salesforce\"). IT terms are searched in the remaining "
+        "text. If an exception was removed and the rest has no IT term, the posting is NON-IT "
+        "regardless of its tags.\n",
     ]
     return "\n".join(parts)
 
 
 def write_audit(flat: pd.DataFrame) -> pd.DataFrame:
+    from src.review_reports import changes_markdown, read_baseline
+
     filtered = apply_filter(flat)
+    text = audit_markdown(filtered)
+    base = read_baseline()
+    if base is not None:
+        text += "\n" + changes_markdown(filtered, base)
     config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    config.IT_FILTER_AUDIT_MD.write_text(audit_markdown(filtered), encoding="utf-8")
+    config.IT_FILTER_AUDIT_MD.write_text(text, encoding="utf-8")
     return filtered
 
 
