@@ -260,3 +260,31 @@ DEVELOPMENT_EXCEPTION_STEMS = ["produktentwickl", "product develop", "projektent
 # these words. Such tags are ignored when tag features are built.
 # ---------------------------------------------------------------------------
 LEVEL_TAG_EXTRA_WORDS = ["professional", "einstieg", "junior", "senior", "mid"]
+
+# ---------------------------------------------------------------------------
+# Description cue lists for src/features.py. Fixed on 2026-10-10 BEFORE any
+# modelling, copied from the project brief; never tuned on results.
+# Matched case-insensitively with word boundaries; each distinct phrase counts once.
+# ---------------------------------------------------------------------------
+ENTRY_CUES = [
+    "berufseinsteiger", "berufseinstieg", "erste berufserfahrung", "erste erfahrung",
+    "erste erfahrungen", "first experience", "entry level", "entry-level", "graduate",
+    "absolvent", "no experience required", "keine berufserfahrung", "quereinsteiger",
+    "quereinstieg", "junior",
+]
+SENIOR_CUES = [
+    "mehrjährige", "mehrjährig", "langjährige", "several years", "many years",
+    "proven experience", "extensive experience", "track record", "senior",
+    "führungserfahrung", "leadership experience", "personalverantwortung", "team lead",
+]
+DEGREE_CUES = [
+    "studium", "hochschulabschluss", "degree", "bachelor", "master",
+    "abgeschlossene ausbildung", "diploma", "phd", "promotion",
+]
+
+# Modelling dataset files
+FEATURE_COLUMNS_JSON = PROCESSED_DIR / "feature_columns.json"
+SPLIT_CSV = PROCESSED_DIR / "split.csv"
+DATASET_REPORT_MD = REPORTS_DIR / "dataset_report.md"
+TEST_SIZE = 0.20
+LOCAL_TZ = "Europe/Berlin"

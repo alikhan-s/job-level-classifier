@@ -100,7 +100,10 @@ def structured_level_lines(texts: pd.Series) -> tuple[pd.Series, list[str]]:
 def leakage_report(main: pd.DataFrame, flat: pd.DataFrame) -> tuple[str, dict]:
     if "job_types" not in main.columns:  # jobs_main.csv does not store job_types
         main = main.merge(flat[["id", "job_types"]], on="id", how="left")
-    texts = main["description_html"].map(html_to_text)
+    if "description_text" in main.columns:
+        texts = main["description_text"].fillna("").astype(str)
+    else:
+        texts = main["description_html"].map(html_to_text)
     n = len(main)
     by_class = main["label"].value_counts()
 

@@ -61,12 +61,12 @@ Exact match of the normalized tag; "engineering" alone is not IT; the bare tag "
 | it | 113 |
 | hr | 100 |
 | business development | 98 |
-| chief executives | 89 |
 | directors | 89 |
+| chief executives | 89 |
 | marketing manager | 81 |
-| safety services engineering | 75 |
-| building | 75 |
 | supply | 75 |
+| building | 75 |
+| safety services engineering | 75 |
 | consulting | 66 |
 | graphic arts and communication design | 61 |
 | product management | 60 |
@@ -79,8 +79,8 @@ Exact match of the normalized tag; "engineering" alone is not IT; the bare tag "
 | werkstudent | 37 |
 | administration | 35 |
 | vertrieb | 33 |
-| fonds management | 33 |
 | asset | 33 |
+| fonds management | 33 |
 | product | 31 |
 | power engineering and environmental engineering | 30 |
 | training | 28 |
