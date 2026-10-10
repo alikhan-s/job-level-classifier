@@ -40,7 +40,7 @@ Split: data/processed/split.csv, stratified, test_size=0.2, random_state=42. Sen
 | name | group | type | definition | % missing (main) | % missing (sensitivity) |
 |---|---|---|---|---|---|
 | remote | A metadata | binary | 1 if the posting is marked remote, else 0 | 0.0% | 0.0% |
-| city | A metadata | categorical | location text before the first comma, stripped; spelling variants mapped to one German name (config.CITY_ALIASES, e.g. Munich -> München); Germany / Deutschland / Remote / empty -> "unspecified" | 0.0% | 0.0% |
+| city | A metadata | categorical | location text before the first comma, stripped; spelling variants mapped to one German name (config.CITY_ALIASES, e.g. Munich -> München); empty values and markers that are not places (Germany, Remote, Homeoffice, Hybrid, ...; config.NON_PLACE_CITY_VALUES) -> "unspecified" | 0.0% | 0.0% |
 | company | A metadata | categorical | company_name, stripped | 0.0% | 0.0% |
 | primary_tag | A metadata | categorical | first tag (normalized) that is not "Remote", does not contain "degree" and is not a level word (src.leakage.is_level_tag); "none" if there is none | 0.0% | 0.0% |
 | n_tags | A metadata | numeric | number of tags, not counting level-word tags | 0.0% | 0.0% |
@@ -85,3 +85,27 @@ Location text before the first comma, mapped case-insensitively to one German na
 | München | München | 61 | 22 |
 | Nuremberg | Nürnberg | 11 | 2 |
 | Nürnberg | Nürnberg | 1 | 1 |
+
+## City values that are not places
+
+Mapped to "unspecified" with a fixed case-insensitive list (config.NON_PLACE_CITY_VALUES, plus the pattern "Remote (...)" in config.NON_PLACE_CITY_PATTERNS). Empty locations are counted separately. Mixed values that also name a city (e.g. "München + Remote") and countries or states are kept.
+
+List: "germany", "deutschland", "remote", "homeoffice", "home office", "home-office", "hybrid", "remote job", "remote only", "fully remote", "100% remote", "bundesweit", "deutschlandweit", "europaweit", "europe", "eu", "dach", "anywhere", "anywhere in germany", "remote germany", "remote deutschland", "remote in deutschland", "remote innerhalb deutschlands", "remote schweiz", "germany - remote", "germany (remote)", "deutschland (remote)"; pattern: `remote\s*\([^)]*\)`
+
+| original value | main rows | sensitivity rows |
+|---|---|---|
+| Homeoffice | 14 | 0 |
+| Remote job | 7 | 0 |
+| Remote Germany | 2 | 0 |
+| Remote in Deutschland | 2 | 0 |
+| Anywhere in Germany | 1 | 0 |
+| Germany | 1 | 0 |
+| Germany (remote) | 1 | 0 |
+| Germany - Remote | 1 | 0 |
+| Hybrid | 1 | 0 |
+| Remote | 1 | 0 |
+| Remote (Deutschland) | 1 | 0 |
+| Remote Deutschland | 1 | 0 |
+| Remote Schweiz | 1 | 0 |
+| Remote innerhalb Deutschlands | 1 | 0 |
+| **total "unspecified"** | **35** | **0** |

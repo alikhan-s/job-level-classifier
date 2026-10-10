@@ -27,8 +27,9 @@ FEATURE_SPECS = [
     ("remote", "A metadata", "binary", "1 if the posting is marked remote, else 0"),
     ("city", "A metadata", "categorical",
      "location text before the first comma, stripped; spelling variants mapped to one German "
-     "name (config.CITY_ALIASES, e.g. Munich -> München); Germany / Deutschland / Remote / "
-     "empty -> \"unspecified\""),
+     "name (config.CITY_ALIASES, e.g. Munich -> München); empty values and markers that are "
+     "not places (Germany, Remote, Homeoffice, Hybrid, ...; config.NON_PLACE_CITY_VALUES) -> "
+     "\"unspecified\""),
     ("company", "A metadata", "categorical", "company_name, stripped"),
     ("primary_tag", "A metadata", "categorical",
      "first tag (normalized) that is not \"Remote\", does not contain \"degree\" and is not a "
@@ -77,7 +78,9 @@ FORBIDDEN = {"job_types", "level_raw", "label", "y", "url", "slug", "first_seen_
              "n_snapshots_seen", "collected_at_utc", "collected_at", "id"}
 
 DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-_UNSPECIFIED_CITY = {"", "germany", "deutschland", "remote"}
+# "" plus the non-place markers in config (full match, case-insensitive)
+_UNSPECIFIED_CITY = {""} | {normalize(v) for v in config.NON_PLACE_CITY_VALUES}
+_UNSPECIFIED_PATTERNS = [re.compile(p, re.IGNORECASE) for p in config.NON_PLACE_CITY_PATTERNS]
 
 # Title keywords: case-insensitive substrings, so German compounds count
 # ("Projektleiter", "Werkstudentin", "Lagerhelfer"); "intern" and "vp" are whole
@@ -138,9 +141,15 @@ def raw_city(location) -> str:
     return text.split(",")[0].strip()
 
 
+def is_non_place(city: str) -> bool:
+    """True for empty values and for remote / hybrid / nationwide markers."""
+    key = normalize(city)
+    return key in _UNSPECIFIED_CITY or any(rx.fullmatch(key) for rx in _UNSPECIFIED_PATTERNS)
+
+
 def city_from_location(location) -> str:
     city = raw_city(location)
-    if city.lower() in _UNSPECIFIED_CITY:
+    if is_non_place(city):
         return "unspecified"
     return _CITY_ALIASES.get(normalize(city), city)
 
