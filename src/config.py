@@ -78,10 +78,20 @@ OTHER_SEED = [
 
 # Additions found in reports/vocab_job_types.csv (each one is listed in
 # reports/job_types_mapping.csv with table = "added").
-ENTRY_ADDED: list[str] = []
-EXPERIENCED_ADDED: list[str] = []
-STUDENT_ADDED: list[str] = []
-OTHER_ADDED: list[str] = []
+# Seniority strings decided by the user on 2026-10-10 (they fell through to
+# OTHER with >= 5 postings in snapshot 20261010T040328Z):
+#   teamleitung, mid, geschäftsleitung -> EXPERIENCED; traineeship -> ENTRY;
+#   associate -> OTHER (too vague to be a level).
+# Contract/schedule strings and "dual studies" (= duales studium) were added
+# without a seniority question because they do not describe a level.
+ENTRY_ADDED: list[str] = ["traineeship"]
+EXPERIENCED_ADDED: list[str] = ["teamleitung", "mid", "geschäftsleitung"]
+STUDENT_ADDED: list[str] = ["dual studies"]
+OTHER_ADDED: list[str] = [
+    "associate",
+    "freiberufler / selbstständiger", "befristeter arbeitsvertrag", "side", "cdi",
+    "fixed term", "freelancer / indepedent contractor",  # sic: spelled this way in the API
+]
 
 # ---------------------------------------------------------------------------
 # Non-IT filter (src/it_filter.py). Uses ONLY tags and title.
@@ -101,7 +111,36 @@ IT_TAGS_SEED = [
     "quantitative proramming",  # sic: spelled this way in the API
     "quantitative programming",
 ]
-IT_TAGS_ADDED: list[str] = []
+# Added from reports/vocab_tags.csv (snapshot 20261010T040328Z): tags with >= 2
+# postings that name an IT job function, technology or skill. NOT added
+# (seen on many sales / marketing / finance / customer-service postings):
+# industry tags (saas, tech, computer software, internet and software,
+# information technology and services), generic words (development, data,
+# security, support, crm, digitalisierung, webprojekte, sap, helpdesk) and
+# "ai" / "ki" / "künstliche intelligenz".
+IT_TAGS_ADDED: list[str] = [
+    # functions
+    "system and network administration", "sap/erp consulting", "applications administration",
+    "information systems", "data processing", "database administration", "systemintegration",
+    "it-beratung", "it-consultant", "it-security", "it admin", "it infrastructure",
+    "it operations", "cybersecurity", "information security", "fachinformatiker", "informatik",
+    "medizinische informatik", "gesundheitsinformatik", "healthcare-it",
+    # software development
+    "software", "software engineering", "softwareentwicklung", "softwareentwickler",
+    "software developer", "software engineer", "senior software engineer",
+    "software architecture", "softwareintegration", "developer", "entwickler", "backend",
+    "backend development", "backend developer", "backend engineer", "backend engineering",
+    "frontend", "fullstack", "full stack", "webentwicklung", "embedded systems",
+    "firmware development", "mobile engineering", "platform development",
+    "platform engineering", "devops engineering", "clean code", "ci/cd",
+    # data / ML
+    "data engineer", "data scientist", "data pipelines", "data warehouse", "data analytics",
+    "databricks", "machine learning", "generative ai", "genai", "generative ki", "llm",
+    "end-to-end ml lifecycle",
+    # cloud / technologies
+    "cloud", "cloud engineer", "cloud infrastructure", "postgresql", "terraform", "git", "api",
+    "apis", "django", "fastapi", "microsoft azure", "virtualisierung",
+]
 
 # Title rule, case-insensitive.
 # Matching: each term must start at a word boundary; it may be followed by more
@@ -126,7 +165,20 @@ TITLE_IT_WHOLE_WORDS_SEED = ["sre", "ios"]
 # German compound heads that may also appear INSIDE a word
 # ("Anwendungsentwickler", "Wirtschaftsinformatiker").
 TITLE_IT_INFIX_SEED = ["entwickler", "informatik"]
-TITLE_IT_TERMS_ADDED: list[str] = []
+# Added after reviewing NON-IT titles in snapshot 20261010T040328Z (clear IT
+# roles the seed missed). Not added (mixed IT / non-IT in this sample): AI-
+# labelled roles (strategist, consultant, creator, ...), "product engineer",
+# "cto" (also "CTO Office" assistant roles), "erp" alone.
+TITLE_IT_TERMS_ADDED: list[str] = [
+    "system administrator", "systems administrator", "network administrator",
+    "netzwerk engineer", "system engineer", "platform engineer", "infrastructure engineer",
+    "cloud operations", "cloud platform", "cloud native", "kubernetes", "analytics engineer",
+    "data architect", "data platform", "database", "solution architect", "solutions architect",
+    "erp consultant", "tech lead", "techlead", "founding engineer",
+]
+# Whole-word additions: every title with the word "SAP" in this sample is an
+# SAP role (consultant, developer, tester, architect, SAP project manager).
+TITLE_IT_WHOLE_WORDS_ADDED: list[str] = ["sap"]
 
 # Case-SENSITIVE token "IT" as a standalone word or prefix ("IT-Administrator",
 # "IT Support"); the English word "it" never matches.
