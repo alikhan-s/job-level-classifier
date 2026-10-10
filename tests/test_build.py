@@ -106,3 +106,13 @@ def test_make_or_check_split_is_deterministic(tmp_path):
     b = build_dataset.make_or_check_split(list(reversed(ids)), list(reversed(y)),
                                           tmp_path / "b.csv")
     assert a.equals(b) and (a["split"] == "test").sum() == 10
+
+
+def test_built_binary_columns_are_0_1(isolated):
+    assert build_dataset.main([]) == 0
+    main = pd.read_csv(config.MAIN_CSV)
+    specs = json.loads(config.FEATURE_COLUMNS_JSON.read_text("utf-8"))
+    binary = [c["name"] for c in specs if c["type"] == "binary"]
+    assert len(binary) == 9 and "has_degree_tag" not in [c["name"] for c in specs]
+    for col in binary:
+        assert set(main[col].unique()) <= {0, 1}, col

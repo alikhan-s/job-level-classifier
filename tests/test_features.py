@@ -3,7 +3,8 @@ import math
 import pandas as pd
 import pytest
 
-from src.features import FORBIDDEN, assert_allowed_features, build_features, feature_names
+from src.features import (FORBIDDEN, assert_allowed_features, build_features, city_from_location,
+                          feature_names, feature_specs)
 
 ROWS = [
     {"id": "a", "source": "arbeitnow", "title": "Junior Sales Assistant (m/w/d)",
@@ -28,19 +29,19 @@ ROWS = [
 
 EXPECTED = {
     "a": {"remote": 1, "city": "Berlin", "company": "ACME GmbH", "primary_tag": "finance",
-          "n_tags": 2, "has_degree_tag": 0, "post_dow": "Mon", "post_hour": 10,
+          "n_tags": 2, "post_dow": "Mon", "post_hour": 10,
           "title_n_words": 4, "title_junior": 1, "title_senior": 0, "title_manager": 0,
           "title_assistant": 1, "title_student_word": 0, "title_gender_marker": 1,
           "desc_n_chars": 77, "desc_n_bullets": 2, "desc_lang_de": 0, "years_mentioned": 0,
           "years_min": math.nan, "n_entry_cues": 2, "n_senior_cues": 0, "n_degree_cues": 1},
     "b": {"remote": 0, "city": "unspecified", "company": "Bau AG", "primary_tag": "engineering",
-          "n_tags": 2, "has_degree_tag": 1, "post_dow": "Sun", "post_hour": 0,
+          "n_tags": 2, "post_dow": "Sun", "post_hour": 0,
           "title_n_words": 6, "title_junior": 0, "title_senior": 1, "title_manager": 0,
           "title_assistant": 0, "title_student_word": 0, "title_gender_marker": 0,
           "desc_n_chars": 170, "desc_n_bullets": 0, "desc_lang_de": 1, "years_mentioned": 1,
           "years_min": 3.0, "n_entry_cues": 0, "n_senior_cues": 2, "n_degree_cues": 1},
     "c": {"remote": 0, "city": "unspecified", "company": "X", "primary_tag": "none",
-          "n_tags": 0, "has_degree_tag": 0, "post_dow": "Wed", "post_hour": 14,
+          "n_tags": 0, "post_dow": "Wed", "post_hour": 14,
           "title_n_words": 5, "title_junior": 0, "title_senior": 0, "title_manager": 1,
           "title_assistant": 0, "title_student_word": 1, "title_gender_marker": 1,
           "desc_n_chars": 0, "desc_n_bullets": 0, "desc_lang_de": 0, "years_mentioned": 0,
@@ -85,3 +86,39 @@ def test_forbidden_columns_rejected():
     with pytest.raises(AssertionError):
         assert_allowed_features(["level_raw"])
     assert {"label", "y", "url", "slug", "collected_at_utc"} <= FORBIDDEN
+
+
+def test_binary_columns_contain_only_0_and_1(feats):
+    binary = [name for name, _, kind, _ in feature_specs() if kind == "binary"]
+    assert binary == ["remote", "title_junior", "title_senior", "title_manager",
+                      "title_assistant", "title_student_word", "title_gender_marker",
+                      "desc_lang_de", "years_mentioned"]
+    for col in binary:
+        assert set(feats[col].unique()) <= {0, 1}, col
+
+
+def test_has_degree_tag_dropped(feats):
+    assert "has_degree_tag" not in feats.columns
+
+
+@pytest.mark.parametrize("location, city", [
+    ("Munich, Germany", "München"),
+    ("MUNICH", "München"),
+    ("München, Bayern", "München"),
+    ("Cologne", "Köln"),
+    ("Nuremberg, Bavaria", "Nürnberg"),
+    ("Dusseldorf", "Düsseldorf"),
+    ("duesseldorf", "Düsseldorf"),
+    ("Hanover", "Hannover"),
+    ("Frankfurt", "Frankfurt am Main"),
+    ("Frankfurt a.M.", "Frankfurt am Main"),
+    ("Frankfurt/Main, Hessen", "Frankfurt am Main"),
+    ("Frankfurt (Main)", "Frankfurt am Main"),
+    ("Frankfurt am Main", "Frankfurt am Main"),
+    ("Frankfurt (Oder)", "Frankfurt (Oder)"),  # a different city: not merged
+    ("Berlin", "Berlin"),
+    ("Remote", "unspecified"),
+    (None, "unspecified"),
+])
+def test_city_aliases(location, city):
+    assert city_from_location(location) == city

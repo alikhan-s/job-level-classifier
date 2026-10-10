@@ -2,14 +2,14 @@
   {
     "name": "remote",
     "group": "A metadata",
-    "type": "numeric",
+    "type": "binary",
     "definition": "1 if the posting is marked remote, else 0"
   },
   {
     "name": "city",
     "group": "A metadata",
     "type": "categorical",
-    "definition": "location text before the first comma, stripped; Germany / Deutschland / Remote / empty -> \"unspecified\""
+    "definition": "location text before the first comma, stripped; spelling variants mapped to one German name (config.CITY_ALIASES, e.g. Munich -> München); Germany / Deutschland / Remote / empty -> \"unspecified\""
   },
   {
     "name": "company",
@@ -28,12 +28,6 @@
     "group": "A metadata",
     "type": "numeric",
     "definition": "number of tags, not counting level-word tags"
-  },
-  {
-    "name": "has_degree_tag",
-    "group": "A metadata",
-    "type": "numeric",
-    "definition": "1 if any tag contains \"degree\", \"bachelor\" or \"master\""
   },
   {
     "name": "post_dow",
@@ -56,37 +50,37 @@
   {
     "name": "title_junior",
     "group": "B title",
-    "type": "numeric",
+    "type": "binary",
     "definition": "1 if the title contains junior | jr. | einsteiger | entry | graduate | absolvent | trainee"
   },
   {
     "name": "title_senior",
     "group": "B title",
-    "type": "numeric",
+    "type": "binary",
     "definition": "1 if the title contains senior | sr. | lead | head | leiter | leitung | principal | director | chief | vice president | vp (whole word)"
   },
   {
     "name": "title_manager",
     "group": "B title",
-    "type": "numeric",
+    "type": "binary",
     "definition": "1 if the title contains manager | managerin"
   },
   {
     "name": "title_assistant",
     "group": "B title",
-    "type": "numeric",
+    "type": "binary",
     "definition": "1 if the title contains assistant | assistenz | helfer | aushilfe"
   },
   {
     "name": "title_student_word",
     "group": "B title",
-    "type": "numeric",
+    "type": "binary",
     "definition": "1 if the title contains werkstudent | praktik | intern (whole word) | ausbildung | azubi | student"
   },
   {
     "name": "title_gender_marker",
     "group": "B title",
-    "type": "numeric",
+    "type": "binary",
     "definition": "1 if the title has a German-style gender marker such as (m/w/d), (w/m/d), (m/f/d), (f/m/x), (all genders)"
   },
   {
@@ -104,13 +98,13 @@
   {
     "name": "desc_lang_de",
     "group": "C description",
-    "type": "numeric",
+    "type": "binary",
     "definition": "1 if the description is German by stopword counts (src.text_utils.detect_language)"
   },
   {
     "name": "years_mentioned",
     "group": "C description",
-    "type": "numeric",
+    "type": "binary",
     "definition": "1 if the description states a required number of years of experience"
   },
   {

@@ -3,7 +3,7 @@
 IT by the tag rule, with no ROLE or DOMAIN term in the title (unique postings, before duplicate removal). Some of these are non-IT roles at software companies whose tags describe the company rather than the job. Nothing is changed because of this list; it is a documented limitation.
 
 - Postings: 117 (by label: {'experienced': 109, 'entry': 8})
-- Most frequent IT tags among them: software development 55, it security 12, it-beratung 6, python 4, helpdesk 4, artificial intelligence 4, software 4, api 3, generative ai 3, c++ 3, data engineer 3, data processing 3, embedded systems 3, firmware development 3, it-consultant 3
+- Most frequent IT tags among them: software development 55, it security 12, it-beratung 6, artificial intelligence 4, helpdesk 4, python 4, software 4, api 3, c++ 3, data engineer 3, data processing 3, embedded systems 3, firmware development 3, generative ai 3, it-consultant 3
 
 | title | company | tags | IT tags | label |
 |---|---|---|---|---|

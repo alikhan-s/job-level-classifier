@@ -24,41 +24,40 @@ from src.text_utils import (count_cues, count_list_items, detect_language,
 
 # (name, group, type, definition)
 FEATURE_SPECS = [
-    ("remote", "A metadata", "numeric", "1 if the posting is marked remote, else 0"),
+    ("remote", "A metadata", "binary", "1 if the posting is marked remote, else 0"),
     ("city", "A metadata", "categorical",
-     "location text before the first comma, stripped; Germany / Deutschland / Remote / empty "
-     "-> \"unspecified\""),
+     "location text before the first comma, stripped; spelling variants mapped to one German "
+     "name (config.CITY_ALIASES, e.g. Munich -> München); Germany / Deutschland / Remote / "
+     "empty -> \"unspecified\""),
     ("company", "A metadata", "categorical", "company_name, stripped"),
     ("primary_tag", "A metadata", "categorical",
      "first tag (normalized) that is not \"Remote\", does not contain \"degree\" and is not a "
      "level word (src.leakage.is_level_tag); \"none\" if there is none"),
     ("n_tags", "A metadata", "numeric", "number of tags, not counting level-word tags"),
-    ("has_degree_tag", "A metadata", "numeric",
-     "1 if any tag contains \"degree\", \"bachelor\" or \"master\""),
     ("post_dow", "A metadata", "categorical",
      "weekday (Mon..Sun) of created_at in Europe/Berlin time"),
     ("post_hour", "A metadata", "numeric", "hour 0-23 of created_at in Europe/Berlin time"),
     ("title_n_words", "B title", "numeric", "number of whitespace-separated words in the title"),
-    ("title_junior", "B title", "numeric",
+    ("title_junior", "B title", "binary",
      "1 if the title contains junior | jr. | einsteiger | entry | graduate | absolvent | trainee"),
-    ("title_senior", "B title", "numeric",
+    ("title_senior", "B title", "binary",
      "1 if the title contains senior | sr. | lead | head | leiter | leitung | principal | "
      "director | chief | vice president | vp (whole word)"),
-    ("title_manager", "B title", "numeric", "1 if the title contains manager | managerin"),
-    ("title_assistant", "B title", "numeric",
+    ("title_manager", "B title", "binary", "1 if the title contains manager | managerin"),
+    ("title_assistant", "B title", "binary",
      "1 if the title contains assistant | assistenz | helfer | aushilfe"),
-    ("title_student_word", "B title", "numeric",
+    ("title_student_word", "B title", "binary",
      "1 if the title contains werkstudent | praktik | intern (whole word) | ausbildung | azubi "
      "| student"),
-    ("title_gender_marker", "B title", "numeric",
+    ("title_gender_marker", "B title", "binary",
      "1 if the title has a German-style gender marker such as (m/w/d), (w/m/d), (m/f/d), "
      "(f/m/x), (all genders)"),
     ("desc_n_chars", "C description", "numeric",
      "characters in the cleaned description (the notebook applies log1p)"),
     ("desc_n_bullets", "C description", "numeric", "number of <li> elements in the description"),
-    ("desc_lang_de", "C description", "numeric",
+    ("desc_lang_de", "C description", "binary",
      "1 if the description is German by stopword counts (src.text_utils.detect_language)"),
-    ("years_mentioned", "C description", "numeric",
+    ("years_mentioned", "C description", "binary",
      "1 if the description states a required number of years of experience"),
     ("years_min", "C description", "numeric",
      "smallest required number of years of experience found (1-15); NaN if none"),
@@ -111,7 +110,8 @@ GENDER_MARKER = re.compile(
 def feature_specs(include_source: bool = False) -> list[tuple]:
     specs = list(FEATURE_SPECS)
     if include_source:
-        specs.insert(8, SOURCE_SPEC)  # after the other metadata columns
+        n_meta = sum(s[1] == "A metadata" for s in FEATURE_SPECS)
+        specs.insert(n_meta, SOURCE_SPEC)  # after the other metadata columns
     return specs
 
 
@@ -125,11 +125,24 @@ def assert_allowed_features(columns) -> None:
     assert not [c for c in columns if "level" in c.lower()], "level_* columns are never features"
 
 
-def _city(location) -> str:
+# Case-insensitive alias map: the variants in config.CITY_ALIASES plus the German
+# names themselves ("MÜNCHEN" -> "München").
+_CITY_ALIASES = {normalize(k): v for k, v in config.CITY_ALIASES.items()}
+_CITY_ALIASES.update({normalize(v): v for v in config.CITY_ALIASES.values()})
+
+
+def raw_city(location) -> str:
+    """Location text before the first comma, stripped (no alias mapping)."""
     text = "" if location is None or (isinstance(location, float) and np.isnan(location)) \
         else str(location)
-    city = text.split(",")[0].strip()
-    return "unspecified" if city.lower() in _UNSPECIFIED_CITY else city
+    return text.split(",")[0].strip()
+
+
+def city_from_location(location) -> str:
+    city = raw_city(location)
+    if city.lower() in _UNSPECIFIED_CITY:
+        return "unspecified"
+    return _CITY_ALIASES.get(normalize(city), city)
 
 
 def _primary_tag(tags) -> str:
@@ -161,12 +174,10 @@ def build_features(df: pd.DataFrame, include_source: bool | None = None) -> pd.D
     out = pd.DataFrame(index=pd.Index(df["id"], name="id"))
     v = lambda s: s.to_numpy()  # noqa: E731  (align by position, not by index)
     out["remote"] = v(df["remote"].astype(bool).astype(int))
-    out["city"] = v(df["location"].map(_city))
+    out["city"] = v(df["location"].map(city_from_location))
     out["company"] = v(df["company_name"].fillna("").astype(str).str.strip())
     out["primary_tag"] = v(tags.map(_primary_tag))
     out["n_tags"] = v(tags.map(lambda ts: sum(not is_level_tag(t) for t in ts)))
-    out["has_degree_tag"] = v(tags.map(lambda ts: int(any(
-        w in normalize(t) for t in ts for w in ("degree", "bachelor", "master")))))
     out["post_dow"] = v(local.dt.dayofweek.map(lambda d: DOW[d]))
     out["post_hour"] = v(local.dt.hour.astype(int))
     if include_source:

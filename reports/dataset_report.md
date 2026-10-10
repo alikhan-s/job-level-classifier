@@ -39,26 +39,49 @@ Split: data/processed/split.csv, stratified, test_size=0.2, random_state=42. Sen
 
 | name | group | type | definition | % missing (main) | % missing (sensitivity) |
 |---|---|---|---|---|---|
-| remote | A metadata | numeric | 1 if the posting is marked remote, else 0 | 0.0% | 0.0% |
-| city | A metadata | categorical | location text before the first comma, stripped; Germany / Deutschland / Remote / empty -> "unspecified" | 0.0% | 0.0% |
+| remote | A metadata | binary | 1 if the posting is marked remote, else 0 | 0.0% | 0.0% |
+| city | A metadata | categorical | location text before the first comma, stripped; spelling variants mapped to one German name (config.CITY_ALIASES, e.g. Munich -> München); Germany / Deutschland / Remote / empty -> "unspecified" | 0.0% | 0.0% |
 | company | A metadata | categorical | company_name, stripped | 0.0% | 0.0% |
 | primary_tag | A metadata | categorical | first tag (normalized) that is not "Remote", does not contain "degree" and is not a level word (src.leakage.is_level_tag); "none" if there is none | 0.0% | 0.0% |
 | n_tags | A metadata | numeric | number of tags, not counting level-word tags | 0.0% | 0.0% |
-| has_degree_tag | A metadata | numeric | 1 if any tag contains "degree", "bachelor" or "master" | 0.0% | 0.0% |
 | post_dow | A metadata | categorical | weekday (Mon..Sun) of created_at in Europe/Berlin time | 0.0% | 0.0% |
 | post_hour | A metadata | numeric | hour 0-23 of created_at in Europe/Berlin time | 0.0% | 0.0% |
 | title_n_words | B title | numeric | number of whitespace-separated words in the title | 0.0% | 0.0% |
-| title_junior | B title | numeric | 1 if the title contains junior | jr. | einsteiger | entry | graduate | absolvent | trainee | 0.0% | 0.0% |
-| title_senior | B title | numeric | 1 if the title contains senior | sr. | lead | head | leiter | leitung | principal | director | chief | vice president | vp (whole word) | 0.0% | 0.0% |
-| title_manager | B title | numeric | 1 if the title contains manager | managerin | 0.0% | 0.0% |
-| title_assistant | B title | numeric | 1 if the title contains assistant | assistenz | helfer | aushilfe | 0.0% | 0.0% |
-| title_student_word | B title | numeric | 1 if the title contains werkstudent | praktik | intern (whole word) | ausbildung | azubi | student | 0.0% | 0.0% |
-| title_gender_marker | B title | numeric | 1 if the title has a German-style gender marker such as (m/w/d), (w/m/d), (m/f/d), (f/m/x), (all genders) | 0.0% | 0.0% |
+| title_junior | B title | binary | 1 if the title contains junior | jr. | einsteiger | entry | graduate | absolvent | trainee | 0.0% | 0.0% |
+| title_senior | B title | binary | 1 if the title contains senior | sr. | lead | head | leiter | leitung | principal | director | chief | vice president | vp (whole word) | 0.0% | 0.0% |
+| title_manager | B title | binary | 1 if the title contains manager | managerin | 0.0% | 0.0% |
+| title_assistant | B title | binary | 1 if the title contains assistant | assistenz | helfer | aushilfe | 0.0% | 0.0% |
+| title_student_word | B title | binary | 1 if the title contains werkstudent | praktik | intern (whole word) | ausbildung | azubi | student | 0.0% | 0.0% |
+| title_gender_marker | B title | binary | 1 if the title has a German-style gender marker such as (m/w/d), (w/m/d), (m/f/d), (f/m/x), (all genders) | 0.0% | 0.0% |
 | desc_n_chars | C description | numeric | characters in the cleaned description (the notebook applies log1p) | 0.0% | 0.0% |
 | desc_n_bullets | C description | numeric | number of <li> elements in the description | 0.0% | 0.0% |
-| desc_lang_de | C description | numeric | 1 if the description is German by stopword counts (src.text_utils.detect_language) | 0.0% | 0.0% |
-| years_mentioned | C description | numeric | 1 if the description states a required number of years of experience | 0.0% | 0.0% |
+| desc_lang_de | C description | binary | 1 if the description is German by stopword counts (src.text_utils.detect_language) | 0.0% | 0.0% |
+| years_mentioned | C description | binary | 1 if the description states a required number of years of experience | 0.0% | 0.0% |
 | years_min | C description | numeric | smallest required number of years of experience found (1-15); NaN if none | 75.0% | 98.8% |
 | n_entry_cues | C description | numeric | number of distinct ENTRY_CUES phrases in the description (src/config.py) | 0.0% | 0.0% |
 | n_senior_cues | C description | numeric | number of distinct SENIOR_CUES phrases in the description (src/config.py) | 0.0% | 0.0% |
 | n_degree_cues | C description | numeric | number of distinct DEGREE_CUES phrases in the description (src/config.py) | 0.0% | 0.0% |
+
+Types: "binary" columns contain only 0 and 1; "numeric" columns are counts or measurements; "categorical" columns are strings.
+
+## Dropped feature
+
+- has_degree_tag (1 if any tag contains "degree", "bachelor" or "master"): 1 in only 8 of 1761 main rows, i.e. near-constant. Dropped on 2026-10-10, decided from its distribution and not from any model result.
+
+## City spelling variants merged
+
+Location text before the first comma, mapped case-insensitively to one German name (config.CITY_ALIASES). Rows per original spelling:
+
+| original spelling | city | main rows | sensitivity rows |
+|---|---|---|---|
+| Düsseldorf | Düsseldorf | 37 | 30 |
+| Frankfurt | Frankfurt am Main | 9 | 0 |
+| Frankfurt am Main | Frankfurt am Main | 65 | 37 |
+| Hannover | Hannover | 3 | 1 |
+| Hanover | Hannover | 11 | 14 |
+| Cologne | Köln | 71 | 34 |
+| Köln | Köln | 19 | 13 |
+| Munich | München | 106 | 60 |
+| München | München | 61 | 22 |
+| Nuremberg | Nürnberg | 11 | 2 |
+| Nürnberg | Nürnberg | 1 | 1 |

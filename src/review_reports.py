@@ -62,6 +62,64 @@ def _tags_str(tags) -> str:
     return ", ".join(tags)
 
 
+def _ranked(counter: Counter, n: int | None = None) -> list[tuple]:
+    """Counter items by count (descending), ties alphabetical, so reports are
+    identical between runs (set iteration order differs between processes)."""
+    items = sorted(counter.items(), key=lambda kv: (-kv[1], str(kv[0])))
+    return items if n is None else items[:n]
+
+
+# ---------------------------------------------------------------------------
+# Reports written by the build. The frozen modules (src/labels.py,
+# src/it_filter.py) are only READ here: their own report writers resolve ties
+# in set-iteration order, which differs between Python processes.
+# ---------------------------------------------------------------------------
+def deterministic_mapping_table(job_types_lists) -> pd.DataFrame:
+    """labels.mapping_table with a deterministic matched_keyword: among the
+    keywords of the assigned category that match, the longest one, ties
+    alphabetical (labels.classify_string prefers the longest keyword too, but
+    breaks ties in set order). Categories and rules are unchanged."""
+    from src.labels import KEYWORDS, mapping_table
+
+    table = mapping_table(job_types_lists)
+    for i, row in table[table["rule"] == "keyword"].iterrows():
+        hits = [w for w, rx in KEYWORDS[row["category"]] if rx.search(row["normalized"])]
+        table.at[i, "matched_keyword"] = sorted(hits, key=lambda w: (-len(w), w))[0]
+    return table
+
+
+def write_mapping_report(flat: pd.DataFrame) -> pd.DataFrame:
+    table = deterministic_mapping_table(flat["job_types"])
+    config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    table.to_csv(config.JOB_TYPES_MAPPING_CSV, index=False, encoding="utf-8")
+    return table
+
+
+_TOP_TAGS_HEADING = "## 40 most frequent tags among NON-IT postings\n"
+_NEXT_HEADING = "## 40 random NON-IT titles"
+
+
+def write_audit(flat: pd.DataFrame) -> pd.DataFrame:
+    """reports/it_filter_audit.md from it_filter.audit_markdown, with the top-tags
+    table recomputed with alphabetical tie order, plus the change sections."""
+    from src.it_filter import apply_filter, audit_markdown
+    from src.text_utils import normalize
+
+    filtered = apply_filter(flat)
+    text = audit_markdown(filtered)
+    counts: Counter = Counter()
+    for tags in filtered.loc[~filtered["is_it"], "tags"]:
+        counts.update({normalize(t) for t in tags})
+    table = _md_table(pd.DataFrame(_ranked(counts, 40), columns=["tag", "n_postings"]))
+    start = text.index(_TOP_TAGS_HEADING) + len(_TOP_TAGS_HEADING)
+    end = text.index(_NEXT_HEADING)
+    text = text[:start] + "\n" + table + "\n" + text[end:]
+    text += changes_sections(filtered)
+    config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    config.IT_FILTER_AUDIT_MD.write_text(text, encoding="utf-8")
+    return filtered
+
+
 # ---------------------------------------------------------------------------
 # FIX 1: postings whose only IT signal was the bare tag "it"
 # ---------------------------------------------------------------------------
@@ -69,7 +127,7 @@ def it_tag_only_markdown(current: pd.DataFrame, base: pd.DataFrame) -> str:
     sel = base[(base["it_reason"] == "tag") & (base["it_tag_hits"] == "it")]
     now = current.set_index("id")
     rows = []
-    for r in sel.sort_values(["label", "title"]).itertuples():
+    for r in sel.sort_values(["label", "title", "id"]).itertuples():
         c = now.loc[r.id]
         after = (f"IT ({c['it_reason']}: {c['it_title_detail'] or c['it_tag_hits']})"
                  if c["is_it"] else "non-IT")
@@ -123,9 +181,9 @@ def label_cooccurrence_markdown(flat: pd.DataFrame) -> str:
         f"| &nbsp;&nbsp;label entry | {int((labels == 'entry').sum())} |",
         "",
         "Posting counts per ENTRY string (a posting can contain several): " + ", ".join(
-            f"{k} {v}" for k, v in Counter(
+            f"{k} {v}" for k, v in _ranked(Counter(
                 s for l in flat["job_types"] for s in {x.strip().lower() for x in l}
-                if categorize(s) == ENTRY).most_common()) + "\n",
+                if categorize(s) == ENTRY))) + "\n",
         "## Co-occurrence table\n",
         "| combination | postings | label of these postings |", "|---|---|---|",
     ]
@@ -165,7 +223,7 @@ def review_main_markdown(main: pd.DataFrame) -> str:
         summary.append((word, int(mask.sum())))
         if not mask.any():
             continue
-        part = main[mask].sort_values("title")
+        part = main[mask].sort_values(["title", "id"])
         table = pd.DataFrame({"title": part["title"], "company": part["company_name"],
                               "tags": part["tags"].map(_tags_str), "label": part["label"]})
         sections += [f"## {word} ({int(mask.sum())})\n", _md_table(table)]
@@ -191,10 +249,10 @@ def changes_markdown(before: pd.DataFrame, after: pd.DataFrame, heading: str, no
         out.append(f"### {name}: {int(mask.sum())} postings "
                    f"({int((mask & level).sum())} of them entry/experienced)\n")
         if all_level_titles:
-            show = m[mask & level].sort_values("title")
+            show = m[mask & level].sort_values(["title", "id"])
             out.append("Every entry/experienced posting that flipped:\n")
         else:
-            show = m[mask].sort_values("title").head(30)
+            show = m[mask].sort_values(["title", "id"]).head(30)
         out.append(_md_table(pd.DataFrame({
             "title": show["title"], "label": show["label"],
             "before": show["it_reason_before"],
@@ -232,11 +290,11 @@ def changes_sections(current: pd.DataFrame) -> str:
 # ---------------------------------------------------------------------------
 def it_tag_only_main_markdown(current: pd.DataFrame) -> str:
     level = current[current["label"].isin(["entry", "experienced"])]
-    sel = level[level["it_reason"] == "tag"].sort_values(["company_name", "title"])
+    sel = level[level["it_reason"] == "tag"].sort_values(["company_name", "title", "id"])
     table = pd.DataFrame({"title": sel["title"], "company": sel["company_name"],
                           "tags": sel["tags"].map(_tags_str), "IT tags": sel["it_tag_hits"],
                           "label": sel["label"]})
-    top = Counter(t for hits in sel["it_tag_hits"] for t in hits.split(", ")).most_common(15)
+    top = _ranked(Counter(t for hits in sel["it_tag_hits"] for t in hits.split(", ")), 15)
     return "\n".join([
         "# Entry/experienced postings that are IT only because of their tags\n",
         "IT by the tag rule, with no ROLE or DOMAIN term in the title (unique postings, before "
