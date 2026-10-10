@@ -110,11 +110,12 @@ def leakage_report(main: pd.DataFrame, flat: pd.DataFrame) -> tuple[str, dict]:
     d = check_level_tags(main)
     tag_rows = [{"tag": k, "main rows": sum(c.values()), "entry": c["entry"],
                  "experienced": c["experienced"]}
-                for k, c in sorted(d["per_tag"].items(), key=lambda kv: -sum(kv[1].values()))]
+                for k, c in sorted(d["per_tag"].items(),
+                                   key=lambda kv: (-sum(kv[1].values()), kv[0]))]
     kw_rows = [{"tag": k, "category (keyword)": categorize(k), "main rows": sum(c.values()),
                 "entry": c["entry"], "experienced": c["experienced"]}
                for k, c in sorted(d["keyword_only"].items(),
-                                  key=lambda kv: -sum(kv[1].values()))]
+                                  key=lambda kv: (-sum(kv[1].values()), kv[0]))]
     hl = d["has_level_tag"]
     n_tag_rows = int(hl.sum())
     tag_by_class = main.loc[hl, "label"].value_counts()

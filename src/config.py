@@ -288,3 +288,18 @@ SPLIT_CSV = PROCESSED_DIR / "split.csv"
 DATASET_REPORT_MD = REPORTS_DIR / "dataset_report.md"
 TEST_SIZE = 0.20
 LOCAL_TZ = "Europe/Berlin"
+
+# City spelling variants mapped to one German name (matched case-insensitively on
+# the location text before the first comma; src/features.py).
+CITY_ALIASES = {
+    "Munich": "München",
+    "Cologne": "Köln",
+    "Nuremberg": "Nürnberg",
+    "Dusseldorf": "Düsseldorf",
+    "Duesseldorf": "Düsseldorf",
+    "Hanover": "Hannover",
+    "Frankfurt": "Frankfurt am Main",
+    "Frankfurt a.M.": "Frankfurt am Main",
+    "Frankfurt/Main": "Frankfurt am Main",
+    "Frankfurt (Main)": "Frankfurt am Main",
+}

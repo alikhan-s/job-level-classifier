@@ -48,31 +48,30 @@ Built by [src/features.py](src/features.py); definitions also in `data/processed
 
 | name | group | type | definition |
 |---|---|---|---|
-| remote | A metadata | numeric | 1 if the posting is marked remote, else 0 |
-| city | A metadata | categorical | location text before the first comma, stripped; Germany / Deutschland / Remote / empty -> "unspecified" |
+| remote | A metadata | binary | 1 if the posting is marked remote, else 0 |
+| city | A metadata | categorical | location text before the first comma, stripped; spelling variants mapped to one German name (config.CITY_ALIASES, e.g. Munich -> München); Germany / Deutschland / Remote / empty -> "unspecified" |
 | company | A metadata | categorical | company_name, stripped |
 | primary_tag | A metadata | categorical | first tag (normalized) that is not "Remote", does not contain "degree" and is not a level word (src.leakage.is_level_tag); "none" if there is none |
 | n_tags | A metadata | numeric | number of tags, not counting level-word tags |
-| has_degree_tag | A metadata | numeric | 1 if any tag contains "degree", "bachelor" or "master" |
 | post_dow | A metadata | categorical | weekday (Mon..Sun) of created_at in Europe/Berlin time |
 | post_hour | A metadata | numeric | hour 0-23 of created_at in Europe/Berlin time |
 | title_n_words | B title | numeric | number of whitespace-separated words in the title |
-| title_junior | B title | numeric | 1 if the title contains junior \| jr. \| einsteiger \| entry \| graduate \| absolvent \| trainee |
-| title_senior | B title | numeric | 1 if the title contains senior \| sr. \| lead \| head \| leiter \| leitung \| principal \| director \| chief \| vice president \| vp (whole word) |
-| title_manager | B title | numeric | 1 if the title contains manager \| managerin |
-| title_assistant | B title | numeric | 1 if the title contains assistant \| assistenz \| helfer \| aushilfe |
-| title_student_word | B title | numeric | 1 if the title contains werkstudent \| praktik \| intern (whole word) \| ausbildung \| azubi \| student |
-| title_gender_marker | B title | numeric | 1 if the title has a German-style gender marker such as (m/w/d), (w/m/d), (m/f/d), (f/m/x), (all genders) |
+| title_junior | B title | binary | 1 if the title contains junior \| jr. \| einsteiger \| entry \| graduate \| absolvent \| trainee |
+| title_senior | B title | binary | 1 if the title contains senior \| sr. \| lead \| head \| leiter \| leitung \| principal \| director \| chief \| vice president \| vp (whole word) |
+| title_manager | B title | binary | 1 if the title contains manager \| managerin |
+| title_assistant | B title | binary | 1 if the title contains assistant \| assistenz \| helfer \| aushilfe |
+| title_student_word | B title | binary | 1 if the title contains werkstudent \| praktik \| intern (whole word) \| ausbildung \| azubi \| student |
+| title_gender_marker | B title | binary | 1 if the title has a German-style gender marker such as (m/w/d), (w/m/d), (m/f/d), (f/m/x), (all genders) |
 | desc_n_chars | C description | numeric | characters in the cleaned description (the notebook applies log1p) |
 | desc_n_bullets | C description | numeric | number of <li> elements in the description |
-| desc_lang_de | C description | numeric | 1 if the description is German by stopword counts (src.text_utils.detect_language) |
-| years_mentioned | C description | numeric | 1 if the description states a required number of years of experience |
+| desc_lang_de | C description | binary | 1 if the description is German by stopword counts (src.text_utils.detect_language) |
+| years_mentioned | C description | binary | 1 if the description states a required number of years of experience |
 | years_min | C description | numeric | smallest required number of years of experience found (1-15); NaN if none |
 | n_entry_cues | C description | numeric | number of distinct ENTRY_CUES phrases in the description (src/config.py) |
 | n_senior_cues | C description | numeric | number of distinct SENIOR_CUES phrases in the description (src/config.py) |
 | n_degree_cues | C description | numeric | number of distinct DEGREE_CUES phrases in the description (src/config.py) |
 
-Title keywords are case-insensitive substrings (so German compounds such as "Projektleiter" or "Werkstudentin" count), except the whole words "intern" and "vp". Years of experience: a number 1-15 followed within 3 tokens by year / years / yrs / Jahr / Jahre / Jahren, with "experience" or "Erfahrung" within 60 characters ("3+ years", "3-5 years" -> 3, "mindestens 3 Jahre"); number words (three, drei) are not handled.
+Types: binary = 0/1, numeric = counts or measurements, categorical = strings. has_degree_tag was dropped because it was near-constant (1 in only 8 of 1761 main rows; decided from its distribution, not from a model result). City spelling variants are mapped to one German name (Munich -> München, Cologne -> Köln, Frankfurt a.M. -> Frankfurt am Main, ...; `CITY_ALIASES` in src/config.py). Title keywords are case-insensitive substrings (so German compounds such as "Projektleiter" or "Werkstudentin" count), except the whole words "intern" and "vp". Years of experience: a number 1-15 followed within 3 tokens by year / years / yrs / Jahr / Jahre / Jahren, with "experience" or "Erfahrung" within 60 characters ("3+ years", "3-5 years" -> 3, "mindestens 3 Jahre"); number words (three, drei) are not handled.
 
 ## Funnel
 
@@ -106,7 +105,8 @@ Fixed split ([data/processed/split.csv](data/processed/split.csv), stratified 80
 - The same job can appear twice, posted in German and in English (different titles, so the exact-duplicate rule keeps both).
 - All keyword and cue lists are hand-made (fixed before modelling, never tuned on results); they miss synonyms and can match unrelated words.
 - The label is a single category chosen by the employer and can be wrong (see the Flutter example above).
-- Tags that are level words (reports/leakage_checks.md, CHECK D) are ignored when building tag features to avoid leakage. Tags such as "team leader", "chief executives" or "directors" are not level words under that rule and remain possible values of primary_tag.
+- Tags that are level words (reports/leakage_checks.md, CHECK D) are ignored when building tag features to avoid leakage.
+- Seniority-like role tags ("team leader", "chief executives", "directors") stay allowed in primary_tag: they are job-function categories, not the job_types field (only 59 of the 102 "team leader" main rows also have "teamleitung" in job_types, and 3 are entry). They are still strongly associated with the experienced class, so the notebook measures their effect in a sensitivity check.
 
 ## How to reproduce
 

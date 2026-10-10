@@ -51,8 +51,8 @@ Exact match of the normalized tag; "engineering" alone is not IT; the bare tag "
 | remote | 391 |
 | finance | 331 |
 | customer service | 173 |
-| online marketing | 156 |
 | business consulting | 156 |
+| online marketing | 156 |
 | management | 154 |
 | sales | 153 |
 | team leader | 146 |
@@ -61,26 +61,26 @@ Exact match of the normalized tag; "engineering" alone is not IT; the bare tag "
 | it | 113 |
 | hr | 100 |
 | business development | 98 |
-| directors | 89 |
 | chief executives | 89 |
+| directors | 89 |
 | marketing manager | 81 |
-| supply | 75 |
 | building | 75 |
 | safety services engineering | 75 |
+| supply | 75 |
 | consulting | 66 |
 | graphic arts and communication design | 61 |
 | product management | 60 |
 | operations | 56 |
-| marketing | 47 |
 | controlling | 47 |
+| marketing | 47 |
 | business operations | 44 |
 | recruitment and selection | 42 |
 | development | 40 |
 | werkstudent | 37 |
 | administration | 35 |
-| vertrieb | 33 |
 | asset | 33 |
 | fonds management | 33 |
+| vertrieb | 33 |
 | product | 31 |
 | power engineering and environmental engineering | 30 |
 | training | 28 |

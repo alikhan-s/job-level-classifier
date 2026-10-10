@@ -22,11 +22,11 @@ from pathlib import Path
 import pandas as pd
 
 from src import config
-from src.features import build_features, read_feature_columns, write_feature_columns
-from src.it_filter import write_audit
-from src.labels import label_posting, print_mapping_summary, write_mapping_report
+from src.features import (build_features, city_from_location, raw_city, read_feature_columns,
+                          write_feature_columns)
+from src.labels import label_posting, print_mapping_summary
 from src.leakage import write_leakage_report
-from src.review_reports import write_review_reports
+from src.review_reports import write_audit, write_mapping_report, write_review_reports
 from src.load_raw import load_arbeitnow, read_manifest, save_flat, snapshot_dirs, \
     write_vocab_reports
 from src.text_utils import html_to_text, normalize
@@ -294,6 +294,28 @@ def dataset_report(funnel: list[tuple], main: pd.DataFrame, students: pd.DataFra
         c = s["name"]
         L.append(f"| {c} | {s['group']} | {s['type']} | {s['definition']} | "
                  f"{main[c].isna().mean():.1%} | {students[c].isna().mean():.1%} |")
+    L += ["", "Types: \"binary\" columns contain only 0 and 1; \"numeric\" columns are counts or "
+          "measurements; \"categorical\" columns are strings.\n"]
+
+    n_degree = int(main["tags"].map(lambda t: any(
+        w in normalize(x) for x in json.loads(t) for w in ("degree", "bachelor", "master"))).sum())
+    L += ["## Dropped feature\n",
+          f"- has_degree_tag (1 if any tag contains \"degree\", \"bachelor\" or \"master\"): "
+          f"1 in only {n_degree} of {len(main)} main rows, i.e. near-constant. Dropped on "
+          "2026-10-10, decided from its distribution and not from any model result.\n"]
+
+    L += ["## City spelling variants merged\n",
+          "Location text before the first comma, mapped case-insensitively to one German name "
+          "(config.CITY_ALIASES). Rows per original spelling:\n",
+          "| original spelling | city | main rows | sensitivity rows |", "|---|---|---|---|"]
+    merges = {}
+    for name, part in (("main", main), ("sens", students)):
+        for loc in part["location"]:
+            raw, city = raw_city(loc), city_from_location(loc)
+            if city != "unspecified" and city in set(config.CITY_ALIASES.values()):
+                merges.setdefault((raw, city), {"main": 0, "sens": 0})[name] += 1
+    for (raw, city), c in sorted(merges.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+        L.append(f"| {raw} | {city} | {c['main']} | {c['sens']} |")
     return "\n".join(L) + "\n"
 
 
