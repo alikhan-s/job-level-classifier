@@ -22,8 +22,8 @@ from pathlib import Path
 import pandas as pd
 
 from src import config
-from src.features import (build_features, city_from_location, raw_city, read_feature_columns,
-                          write_feature_columns)
+from src.features import (build_features, city_from_location, is_non_place, raw_city,
+                          read_feature_columns, write_feature_columns)
 from src.labels import label_posting, print_mapping_summary
 from src.leakage import write_leakage_report
 from src.review_reports import write_audit, write_mapping_report, write_review_reports
@@ -316,6 +316,27 @@ def dataset_report(funnel: list[tuple], main: pd.DataFrame, students: pd.DataFra
                 merges.setdefault((raw, city), {"main": 0, "sens": 0})[name] += 1
     for (raw, city), c in sorted(merges.items(), key=lambda kv: (kv[0][1], kv[0][0])):
         L.append(f"| {raw} | {city} | {c['main']} | {c['sens']} |")
+
+    L += ["", "## City values that are not places\n",
+          "Mapped to \"unspecified\" with a fixed case-insensitive list "
+          "(config.NON_PLACE_CITY_VALUES, plus the pattern \"Remote (...)\" in "
+          "config.NON_PLACE_CITY_PATTERNS). Empty locations are counted separately. Mixed values "
+          "that also name a city (e.g. \"München + Remote\") and countries or states are kept.\n",
+          "List: " + ", ".join(f"\"{v}\"" for v in config.NON_PLACE_CITY_VALUES)
+          + "; pattern: " + ", ".join(f"`{p}`" for p in config.NON_PLACE_CITY_PATTERNS) + "\n",
+          "| original value | main rows | sensitivity rows |", "|---|---|---|"]
+    markers = {}
+    for name, part in (("main", main), ("sens", students)):
+        for loc in part["location"]:
+            raw = raw_city(loc)
+            key = raw if raw else "(empty location)"
+            if is_non_place(raw):
+                markers.setdefault(key, {"main": 0, "sens": 0})[name] += 1
+    for raw, c in sorted(markers.items(), key=lambda kv: (-kv[1]["main"] - kv[1]["sens"], kv[0])):
+        L.append(f"| {raw} | {c['main']} | {c['sens']} |")
+    total_main = sum(c["main"] for c in markers.values())
+    total_sens = sum(c["sens"] for c in markers.values())
+    L.append(f"| **total \"unspecified\"** | **{total_main}** | **{total_sens}** |")
     return "\n".join(L) + "\n"
 
 

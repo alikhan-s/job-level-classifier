@@ -1,20 +1,22 @@
 {
-  "family": "DecisionTreeClassifier",
-  "name": "DecisionTree",
+  "family": "SVC",
+  "name": "SVM",
   "hyperparameters": {
-    "ccp_alpha": 0.0,
+    "C": 10,
+    "break_ties": false,
+    "cache_size": 200,
     "class_weight": null,
-    "criterion": "gini",
-    "max_depth": 10,
-    "max_features": null,
-    "max_leaf_nodes": null,
-    "min_impurity_decrease": 0.0,
-    "min_samples_leaf": 1,
-    "min_samples_split": 2,
-    "min_weight_fraction_leaf": 0.0,
-    "monotonic_cst": null,
-    "random_state": 42,
-    "splitter": "best"
+    "coef0": 0.0,
+    "decision_function_shape": "ovr",
+    "degree": 3,
+    "gamma": "scale",
+    "kernel": "rbf",
+    "max_iter": -1,
+    "probability": "deprecated",
+    "random_state": null,
+    "shrinking": true,
+    "tol": 0.001,
+    "verbose": false
   },
   "feature_groups": [
     "A",
@@ -49,32 +51,32 @@
   "selection_rule": "highest mean CV macro-F1, StratifiedKFold(n_splits=5, shuffle=True, random_state=42), training rows only",
   "cv_metrics": {
     "accuracy": {
-      "mean": 0.8835,
-      "fold_sd": 0.0087
+      "mean": 0.8921,
+      "fold_sd": 0.0178
     },
     "balanced_accuracy": {
-      "mean": 0.7102,
-      "fold_sd": 0.0417
+      "mean": 0.6923,
+      "fold_sd": 0.0715
     },
     "f1_macro": {
-      "mean": 0.7254,
-      "fold_sd": 0.0327
+      "mean": 0.7196,
+      "fold_sd": 0.0618
     },
     "f1_entry": {
-      "mean": 0.5172,
-      "fold_sd": 0.0621
+      "mean": 0.4999,
+      "fold_sd": 0.1156
     },
     "f1_experienced": {
-      "mean": 0.9337,
-      "fold_sd": 0.0048
+      "mean": 0.9394,
+      "fold_sd": 0.0097
     },
     "precision_entry": {
-      "mean": 0.5785,
-      "fold_sd": 0.0422
+      "mean": 0.6521,
+      "fold_sd": 0.1073
     },
     "recall_entry": {
-      "mean": 0.4737,
-      "fold_sd": 0.0919
+      "mean": 0.4199,
+      "fold_sd": 0.1521
     }
   },
   "date": "2026-10-10",

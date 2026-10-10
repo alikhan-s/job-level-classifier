@@ -49,7 +49,7 @@ Built by [src/features.py](src/features.py); definitions also in `data/processed
 | name | group | type | definition |
 |---|---|---|---|
 | remote | A metadata | binary | 1 if the posting is marked remote, else 0 |
-| city | A metadata | categorical | location text before the first comma, stripped; spelling variants mapped to one German name (config.CITY_ALIASES, e.g. Munich -> München); Germany / Deutschland / Remote / empty -> "unspecified" |
+| city | A metadata | categorical | location text before the first comma, stripped; spelling variants mapped to one German name (config.CITY_ALIASES, e.g. Munich -> München); empty values and markers that are not places (Germany, Remote, Homeoffice, Hybrid, ...; config.NON_PLACE_CITY_VALUES) -> "unspecified" |
 | company | A metadata | categorical | company_name, stripped |
 | primary_tag | A metadata | categorical | first tag (normalized) that is not "Remote", does not contain "degree" and is not a level word (src.leakage.is_level_tag); "none" if there is none |
 | n_tags | A metadata | numeric | number of tags, not counting level-word tags |

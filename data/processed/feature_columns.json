@@ -9,7 +9,7 @@
     "name": "city",
     "group": "A metadata",
     "type": "categorical",
-    "definition": "location text before the first comma, stripped; spelling variants mapped to one German name (config.CITY_ALIASES, e.g. Munich -> München); Germany / Deutschland / Remote / empty -> \"unspecified\""
+    "definition": "location text before the first comma, stripped; spelling variants mapped to one German name (config.CITY_ALIASES, e.g. Munich -> München); empty values and markers that are not places (Germany, Remote, Homeoffice, Hybrid, ...; config.NON_PLACE_CITY_VALUES) -> \"unspecified\""
   },
   {
     "name": "company",

@@ -122,3 +122,26 @@ def test_has_degree_tag_dropped(feats):
 ])
 def test_city_aliases(location, city):
     assert city_from_location(location) == city
+
+
+@pytest.mark.parametrize("location", [
+    "Homeoffice", "Home Office", "home-office", "HYBRID", "Bundesweit", "Deutschlandweit",
+    "Europe", "EU", "DACH", "Remote job", "Remote Germany", "Remote in Deutschland",
+    "Remote innerhalb Deutschlands", "Remote Schweiz", "Germany - Remote", "Germany (remote)",
+    "Anywhere in Germany", "Remote (Deutschland)", "remote (anywhere)", "Homeoffice, Germany",
+    "", "  ",
+])
+def test_non_place_city_markers_become_unspecified(location):
+    assert city_from_location(location) == "unspecified"
+
+
+@pytest.mark.parametrize("location, city", [
+    ("München + Remote", "München + Remote"),         # mixed value names a city: kept
+    ("Remote / Düsseldorf", "Remote / Düsseldorf"),
+    ("Berlin (Hybrid)", "Berlin (Hybrid)"),
+    ("Schweiz", "Schweiz"),                            # countries / states: kept
+    ("Euskirchen", "Euskirchen"),                      # "EU" only as the whole value
+    ("Hybridwerk Leipzig", "Hybridwerk Leipzig"),
+])
+def test_places_and_mixed_values_are_kept(location, city):
+    assert city_from_location(location) == city

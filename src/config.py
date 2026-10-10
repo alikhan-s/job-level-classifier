@@ -303,3 +303,20 @@ CITY_ALIASES = {
     "Frankfurt/Main": "Frankfurt am Main",
     "Frankfurt (Main)": "Frankfurt am Main",
 }
+
+# City values that are not places (remote / hybrid / home-office / nationwide
+# markers). Matched case-insensitively against the location text before the
+# first comma (whitespace collapsed); they become "unspecified", like
+# Germany / Deutschland / Remote / empty. Fixed list, no per-row decisions.
+# Mixed values that also name a city ("München + Remote", "Remote / Düsseldorf")
+# and countries or states ("Schweiz", "Bayern") are NOT in this list.
+NON_PLACE_CITY_VALUES = [
+    "germany", "deutschland", "remote",
+    "homeoffice", "home office", "home-office", "hybrid", "remote job", "remote only",
+    "fully remote", "100% remote", "bundesweit", "deutschlandweit", "europaweit", "europe",
+    "eu", "dach", "anywhere", "anywhere in germany", "remote germany", "remote deutschland",
+    "remote in deutschland", "remote innerhalb deutschlands", "remote schweiz",
+    "germany - remote", "germany (remote)", "deutschland (remote)",
+]
+# Also "Remote (...)" with anything in the brackets, e.g. "Remote (Deutschland)".
+NON_PLACE_CITY_PATTERNS = [r"remote\s*\([^)]*\)"]
