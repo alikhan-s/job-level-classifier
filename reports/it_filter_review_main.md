@@ -1,38 +1,36 @@
 # IT-filter review list for the FINAL main rows
 
-FINAL main rows (non-IT, entry + experienced, de-duplicated): 1786. Listed: every title containing one of the words below (substring, case-insensitive; "ki" and "ai" as whole words). A title can appear under several words. For review only; nothing was changed because of this list.
+FINAL main rows (non-IT, entry + experienced, de-duplicated): 1761. Listed: every title containing one of the words below (substring, case-insensitive; "ki" and "ai" as whole words). A title can appear under several words. For review only; nothing was changed because of this list.
 
 | word | titles |
 |---|---|
-| data | 19 |
+| data | 17 |
 | daten | 3 |
-| security | 6 |
+| security | 2 |
 | sicherheit | 5 |
 | cyber | 0 |
 | system | 23 |
-| architect | 4 |
+| architect | 3 |
 | digital | 51 |
-| tech | 140 |
-| analyst | 22 |
+| tech | 137 |
+| analyst | 20 |
 | cloud | 0 |
 | crm | 8 |
 | erp | 33 |
 | informatik | 0 |
-| automation | 14 |
-| ki | 19 |
-| ai | 56 |
+| automation | 12 |
+| ki | 15 |
+| ai | 46 |
 
-Distinct postings listed: 358
+Distinct postings listed: 333
 
-## data (19)
+## data (17)
 
 | title | company | tags | label |
 |---|---|---|---|
-| (Senior) Consultant (m/w/d) Microsoft Data & Analytics / Microsoft Fabric | Windhoff Group | Remote, Consulting, Engineering | experienced |
 | (Senior) Consultant Data & AI (f/m/d) | Ruhrdot Gmbh |  | experienced |
 | (Senior) Data Governance Consultant (m/f/d) | Statworx | AI, AI Consulting, AI Strategy, Strategy, Strategy Consulting, AI Governance, Governance, Consulting | experienced |
 | Data & AI Pre-Sales Consultant | isolutions | AI, Consulting, Copilot, Management, Leadership | experienced |
-| Data & BI Analyst Microsoft Fabric & Power BI | Everware Consulting GmbH | Business Intelligence | experienced |
 | Data Collection Engineer ADAS (m/w/d) | Ceis Gmbh | Engineering, Ingenieur, Ingenieurwesen, Engineer, ADAS, Elektronik, Elektrotechnik | experienced |
 | Data Protection Specialist (m/w/d) | Coeo Group Gmbh |  | experienced |
 | E-Commerce Junior Content Manager / Product Data Manager (d/w/m) | Procommerce Group | Product Management | entry |
@@ -56,15 +54,11 @@ Distinct postings listed: 358
 | Datenerfasser (m/w/d) \| nebenberuflich | Einschütz Finanzen | Finance | entry |
 | Sachbearbeiter/in Stammdaten & Administration (m/w/d) - Teilzeit möglich! | LIMITD by Wunderproducts GmbH | Administration | entry |
 
-## security (6)
+## security (2)
 
 | title | company | tags | label |
 |---|---|---|---|
 | AI Security (Senior) Consultant (m/w/d) | Trusteq Gmbh | AI, AI Security, Consultant, Senior Consultant | experienced |
-| DORA & Information Security Officer (m/w/d) | Schulz & Cie. Consulting GmbH | Compliance, Security | experienced |
-| Information Security / Resilience Manager (m/w/d) | NVISO | Management, Team Leader | experienced |
-| Information Security Officer (f/m/d) | SPREAD GmbH | Business Operations | experienced |
-| Microsoft Security Consultant (m/w/d) | hubside - Die Recruitingwerkstatt | IT | experienced |
 | Senior Business Security Consultant | Northwave Cyber Security | Business Consultancy DACH | experienced |
 
 ## sicherheit (5)
@@ -105,11 +99,10 @@ Distinct postings listed: 358
 | Technischer Systemplaner (m/w/d) Versorgungs- und Ausrüstungstechnik | Klimatechnik Wagner GmbH | Building, Supply, Safety Services Engineering | experienced |
 | Technischer Systemplaner HLS (m/w/d) in Rottenburg am Neckar | Planungsbüro atm GmbH | Building, Supply, Safety Services Engineering | experienced |
 
-## architect (4)
+## architect (3)
 
 | title | company | tags | label |
 |---|---|---|---|
-| AI Agent Architect (m/w/d) | logen.ai | Consulting, Engineering | experienced |
 | Asset Architect – OT & Batteriespeicher (m/w/d) | ju:niz Energy GmbH | IT | experienced |
 | German-Speaking Architectural Draftsperson / Project Architect with Swiss Project Experience – 100% | Oppenheim Architecture |  | experienced |
 | Senior Architect (all genders) | Raysono |  | experienced |
@@ -170,7 +163,7 @@ Distinct postings listed: 358
 | Solution Consultant Digitalisierung (m/w/d) | mobile function GmbH | Consulting, Engineering | experienced |
 | Teilprojektleiter HW Digital (Plattform) & Gerät (m/w/x) | K-tronik GmbH | Engineering | experienced |
 
-## tech (140)
+## tech (137)
 
 | title | company | tags | label |
 |---|---|---|---|
@@ -188,9 +181,6 @@ Distinct postings listed: 358
 | Bereichsleiter TGA und Hotel-Technik (m/w/d) \| 100.000 - 140.000 € | Riverstate Premium Recruiting | Building, Supply, Safety Services Engineering | experienced |
 | Business Operations Manager (w/m/d) in Teilzeit – InsurTech Start-up | onpier GmbH | Administration | experienced |
 | Chemie-Ingenieur(in) / Verfahrenstechniker(in) für Vertrieb | Watch GmbH | Process Engineering | experienced |
-| Chief Technology Officer | NIX GmbH | Project Management | experienced |
-| Chief Technology Officer (all identities) | Goreha |  | experienced |
-| Chief Technology Officer - Customer-Centric Business Development Focus | Worldwide Placement Limited | Remote, Management, Team Leader | experienced |
 | Customer Experience Specialist (all genders) at AI Audit-Tech Startup | dnl | Remote, Finance | entry |
 | Development Engineer (m/f/x) in the Field of High-Frequency Technology | K-tronik GmbH | Engineering | experienced |
 | Dipl. Ing. / Techniker Elektrotechnik (m/w/d) | MN Mörbitz Nordhorn Ingenieure GmbH | Engineering | experienced |
@@ -253,8 +243,8 @@ Distinct postings listed: 358
 | Service-Disponent (m/w/d) für Kältetechnik / Organisation & Einsatzplanung | SECON GmbH | Customer Service | experienced |
 | Serviceleiter / Kundendienstleiter Elektrotechnik (m/w/d) | Franke + Pahl Fachkräfte GmbH | Engineering | experienced |
 | Servicetechniker (Mechatroniker) für Holzbearbeitungsmaschinen | Samstag Maschinentechnik GmbH | Customer Service | experienced |
-| Servicetechniker (m/w/d) | Heinrich Wietholt GmbH | Customer Service | entry |
 | Servicetechniker (m/w/d) | Volle Kanne immer! UG & Co.Kg | Customer Service | entry |
+| Servicetechniker (m/w/d) | Heinrich Wietholt GmbH | Customer Service | entry |
 | Servicetechniker (m/w/d) für Brandmeldeanlagen (BMA) | G&N Gruppe | Engineering | experienced |
 | Servicetechniker (m/w/d) für regionale Gebiete im Bereich MSR-Technik sowie industriellen Sicherheits- und Prozessüberwachung | Berse Personalberatung | Engineering | experienced |
 | Servicetechniker (m/w/d) – Großbatteriespeicher/ EMSR-Technik | ju:niz Energy GmbH | Remote, Customer Service | experienced |
@@ -315,7 +305,7 @@ Distinct postings listed: 358
 | Technischer Vertriebsmitarbeiter Wasserlöschanlagen (m/w/d) 60-90k | Riverstate Premium Recruiting | Building, Supply, Safety Services Engineering | experienced |
 | UI/UX Designer (m/w/d) Medizintechnik \| Interaction & Usability \| regelm. Präsenz in Dresden | Connected Consumables | Product Design, Industrial Design | experienced |
 
-## analyst (22)
+## analyst (20)
 
 | title | company | tags | label |
 |---|---|---|---|
@@ -326,7 +316,6 @@ Distinct postings listed: 358
 | Business-Analyst:in Schwerpunkt KI (m/w/d) | Rochus Mummert digital GmbH | Process Management | experienced |
 | Compliance Analyst*in (m/w/d) | Schulz & Cie. Consulting GmbH | Compliance, Security | experienced |
 | Customer Success Manager / Business Analyst B2B SaaS (w/m/d) | HydroMapper GmbH | Customer Service | experienced |
-| Data & BI Analyst Microsoft Fabric & Power BI | Everware Consulting GmbH | Business Intelligence | experienced |
 | Finance & Controlling Analyst (m/w/d) | GENO Broker | Controlling | experienced |
 | Financial Crime Quality Assurance Analyst | Delta Capita | CLM - People | experienced |
 | Google Ads Analyst (m/f/d) | Pflegia | Strategic Marketing | experienced |
@@ -339,7 +328,6 @@ Distinct postings listed: 358
 | Referent / Analyst Depot A - Risikoanalyse & Marktfolge (m/w/d) | Carmen Zimmermann Personalberatung | Credit Analysis | experienced |
 | Senior Business (Process) Analyst (m/w/d) mit tiefen BPMN-Kenntnissen und ADONIS - remote | WAITS Software- und Prozessberatungsgesellschaft mbH | Remote, Business Analyst | experienced |
 | Senior Conversion Design Analyst (f/m/d) | Good Hood GmbH / nebenan.de | Graphic Arts and Communication Design | experienced |
-| Support Analyst Business Solutions (m/w/d) | elKomSolutions GmbH | Helpdesk | entry |
 | Wholesale Credit Analyst Coordinator (w/m/d) | Honda Bank GmbH | Credit Analysis | entry |
 
 ## crm (8)
@@ -393,11 +381,10 @@ Distinct postings listed: 358
 | Senior UX / Digital Product Designer (Mensch), Schwerpunkt FinTech | Taikonauten GmbH | Product Design, Industrial Design | experienced |
 | Steuerberater (m/w/d) mit Partnerperspektive | ETL-Heimfarth & Kollegen GmbH | Management, Team Leader | experienced |
 
-## automation (14)
+## automation (12)
 
 | title | company | tags | label |
 |---|---|---|---|
-| AI & Automation Engineer (m/w/d) | Yoursquares |  | experienced |
 | AI & Automation Manager (m/w/d) | P3 Security | KI, Prozessoptimierung, AI-Tool-Evaluierung, KPI-Reporting, OpenAI / ChatGPT, Wissensmanagement, Intelligent Workflows | experienced |
 | Automation Engineer (m/w/d) Workflow- und Prozessautomatisierung | relyon AG | Consulting, Engineering | experienced |
 | Fachplaner TGA (m/w/d) - Versorgungstechnik & Gebäudeautomation | sic architekten gmbh | Building, Supply, Safety Services Engineering | experienced |
@@ -406,13 +393,12 @@ Distinct postings listed: 358
 | Konstrukteur / Prozessingenieur für Fertigungstechnik & Automation (m/w/d) | Warwick GmbH & Co. Music Equipment KG | Automation Engineering | experienced |
 | Mechaniker (m/w/d) Automationstechnik / Sondermaschinenbau | BHV-Automation GmbH | Automation Engineering | experienced |
 | Platform / Automation Engineer (m/w/d) - Elasticsearch & Ansible // TZ | citema systems GmbH | Remote, Automation Engineering | experienced |
-| QA Automation Engineer | Turbalance |  | experienced |
 | Senior Automation & OT Engineer e/v/e/r/y/o/n/e | ten23 health AG |  | experienced |
 | Senior OT / SCADA & Automation Engineer (80–100%) | cross-ING AG | Aargau | experienced |
 | Social Media & KI-Automation Manager (m/w/d) - 100% Remote, Vollzeit \| Start: ab sofort | Endo Health GmbH | Remote, Social Media Manager | experienced |
 | Team Lead AI Process Automation (m/f/d) | DocuWare |  | experienced |
 
-## ki (19)
+## ki (15)
 
 | title | company | tags | label |
 |---|---|---|---|
@@ -421,11 +407,7 @@ Distinct postings listed: 358
 | Governance Manager:in für das Projekt "Soofi (Sovereign Open Source Foundation Models” im KI Bundesverband (m/w/d) | KI Bundesverband | Business Operations | experienced |
 | Head of Sales / Vertriebsleitung (m/w/d) für Individualsoftware & KI | Sidestream | Remote, Management, Team Leader | experienced |
 | KI & Knowledge Manager:in – Produkt, Automatisierung & Qualitätssicherung | meetago GmbH | Produkt | experienced |
-| KI- & Automatisierung-Engineer (m/w/d) | SMARTVÉLO GmbH | Engineering | experienced |
-| KI-Architekt:in (m/w/d) | Rochus Mummert digital GmbH | Management, Team Leader | experienced |
-| KI-Automatisierungsingenieur (m/w/d) | Bahmann Coaching GmbH | Business Consulting | entry |
 | KI-Compliance-Manager:in (m/w/d) | Rochus Mummert digital GmbH | Management, Team Leader | experienced |
-| KI-Spezialist (m/w/d) -  Geförderte Weiterbildung für Prompt Engineering & ChatGPT, 100 % remote | Mentify Learn GmbH | Consulting, Engineering | entry |
 | Kommunikationsmanager:in für das Projekt "Soofi (Sovereign Open Source Foundation Models)” im KI Bundesverband (m/w/d) | KI Bundesverband | Public Relations, Corporate Communication | experienced |
 | Marketing Manager KI-Assistenz-Lösungen (m/w/d) | EuraTel GmbH | Marketing Manager | experienced |
 | Physiker:in in der KI-Beratung (Kundenkontakt) (m/w/d) | niologic | Customer Service | experienced |
@@ -436,36 +418,28 @@ Distinct postings listed: 358
 | Senior Consultant Digital- und KI-Strategie & Geschäftsprozesse (m/w/d) | Liquam GmbH Elmshorn | Consulting | experienced |
 | Social Media & KI-Automation Manager (m/w/d) - 100% Remote, Vollzeit \| Start: ab sofort | Endo Health GmbH | Remote, Social Media Manager | experienced |
 
-## ai (56)
+## ai (46)
 
 | title | company | tags | label |
 |---|---|---|---|
 | (Junior) AI Visual Creator:in - E-Commerce (m/w/d) | Snocks GmbH | AI, AI Bildgenerierung, AI Image Generation, KI, KI Bildgenerierung | experienced |
 | (Junior) SEO & AI Marketing Manager (m/w/d) | 1KOMMA5˚ | Marketing and Communication | entry |
 | (Junior) SEO & AI Marketing Manager (m/w/d) | 1Komma5Grad | join, organic growth manager, SEO, Organic Growth, Marketing, Einstieg, Junior, Berlin | entry |
-| (Senior) AI Product Engineer (m/w/d) | Legalhero | AI, Product Engineer, AI Product Engineer, Berlin, Jobs, Homeoffice, Remote, Hybrid, Senior AI Product Engineer, AI Projects, AI features | experienced |
 | (Senior) AI Product Manager (f/m/d) | Predium Technology GmbH | Marketing and Communication | experienced |
 | (Senior) Consultant Data & AI (f/m/d) | Ruhrdot Gmbh |  | experienced |
 | (Senior) Enterprise Account Executive \| AI Transformation Consultant (all genders) | TradeLink | Consulting | experienced |
-| AI & Automation Engineer (m/w/d) | Yoursquares |  | experienced |
 | AI & Automation Manager (m/w/d) | P3 Security | KI, Prozessoptimierung, AI-Tool-Evaluierung, KPI-Reporting, OpenAI / ChatGPT, Wissensmanagement, Intelligent Workflows | experienced |
-| AI & Platform Innovation Engineer | Vicoland | Engineering | experienced |
-| AI Agent Architect (m/w/d) | logen.ai | Consulting, Engineering | experienced |
 | AI Creative Strategist (m/w/d) | Yoursquares | AI-Native Creative, Content Marketing, Performance Creative, Social Media Ads, Meta & Google Ads, Content-Automatisierung, PropTech, A/B-Testing, Brand Consistency, Senior / Berlin | experienced |
 | AI Education Expert (m/f/d) for the European AI Factory HammerHAI | Lrz |  | experienced |
-| AI Harness Engineer - Agentic & Autonomous Operations (m/f/x) | xHeron Solutions | Engineering | experienced |
 | AI Lead (gn) | Workidentity |  | experienced |
 | AI Search Manager (m/w/d) | SCAILE TECHNOLOGIES GmbH | Management, Team Leader | experienced |
 | AI Security (Senior) Consultant (m/w/d) | Trusteq Gmbh | AI, AI Security, Consultant, Senior Consultant | experienced |
-| AI Solutions Engineer | Cascination Ag | AI, Solutions, Engineer, AI Solutions Engineer | experienced |
 | AI Strategy (Senior) Consultant (m/w/d) | Trusteq Gmbh | Consultant, Senior Consultant, Artifical Intelligence | experienced |
-| Agentic-AI Harness Engineer | kausable GmbH | Engineering | experienced |
 | Auditor (all genders) at AI Audit-Tech Startup | dnl | Auditor | experienced |
 | Consultant AI & Digital Strategy (m/w/d) | Nunatak | AI, consultant, Strategy | entry |
 | Customer Experience Specialist (all genders) at AI Audit-Tech Startup | dnl | Remote, Finance | entry |
 | Customer Success Expert (m/f/d) for the European AI Factory HammerHAI | Lrz |  | experienced |
 | Data & AI Pre-Sales Consultant | isolutions | AI, Consulting, Copilot, Management, Leadership | experienced |
-| Forward Deployed Engineer (Audio & Voice AI) | ai-coustics | Engineering | experienced |
 | Founder's Associate: Sales, AI & Real Estate (m/w/d) | ImmoSteuer365 | Marketing and Communication | experienced |
 | Growth Intelligence & AI Analyst | Lovebetter Gesellschaft für männliche Sexualität mbH | IT | experienced |
 | Growth Manager (AI x Renewables) (all genders) | Autarcenergy | SDR, sdrs, Sales, Vertrieb, Cold, Business Development, BDR, Outbound, GTM, Growth, Customers, Marketing | experienced |
@@ -478,12 +452,10 @@ Distinct postings listed: 358
 | Partnerships Lead - AI Startup | Logicc | Marketing and Communication | experienced |
 | Principal UX Designer (m/f/x) – AI Design | Appliedai |  | experienced |
 | Product Designer (m/f/d)- Physical Products & AI - home decor brand - 100% remote - part-/fulltime | Time to hire | Remote, Product Design, Industrial Design | experienced |
-| Product Engineer (Growth) // AI Music Video Platform | neural frames | Engineering | experienced |
 | Product Owner Digital Products & AI (m/w/d) | Boardwise GmbH | Remote, Project Management | experienced |
 | SEO & AI Search Manager (w/m/d) | LAUDO Designagentur GmbH | Management, Team Leader | experienced |
-| Senior AI & Flight Dynamics Integration Engineer  (All genders) | Stark |  | experienced |
-| Senior Commercial & AI Solutions Partner | Yopeso Romania SRL | Internet and software, bachelor's degree | experienced |
 | Senior Commercial & AI Solutions Partner | Yopeso Romania SRL | Sales, Remote | experienced |
+| Senior Commercial & AI Solutions Partner | Yopeso Romania SRL | Internet and software, bachelor's degree | experienced |
 | Senior Data & AI Projektleitung - Schwerpunkt Defense (m/w/d) | Alexander Thamm GmbH | Project Management | experienced |
 | Senior Performance Marketing Manager – Paid Social & AI (m/w/d) | benuta GmbH | Marketing and Communication | experienced |
 | Senior Performance Marketing Manager – Performance Marketing, MMM & AI (m/w/d) | benuta GmbH | Marketing and Communication | experienced |

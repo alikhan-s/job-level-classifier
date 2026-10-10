@@ -38,8 +38,8 @@ def labelled_filter(flat: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def freeze_baseline(flat: pd.DataFrame) -> None:
-    path = config.IT_BASELINE_CSV
+def freeze_baseline(flat: pd.DataFrame, path=None) -> None:
+    path = config.IT_BASELINE_CSV if path is None else path
     if path.exists():
         raise FileExistsError(f"{path} already exists; the baseline is never overwritten")
     df = labelled_filter(flat)
@@ -48,10 +48,11 @@ def freeze_baseline(flat: pd.DataFrame) -> None:
     print(f"Froze {len(df)} rows into {path.relative_to(config.PROJECT_ROOT)}")
 
 
-def read_baseline() -> pd.DataFrame | None:
-    if not config.IT_BASELINE_CSV.exists():
+def read_baseline(path=None) -> pd.DataFrame | None:
+    path = config.IT_BASELINE_CSV if path is None else path
+    if not path.exists():
         return None
-    df = pd.read_csv(config.IT_BASELINE_CSV, encoding="utf-8", keep_default_na=False)
+    df = pd.read_csv(path, encoding="utf-8", keep_default_na=False)
     df["is_it"] = df["is_it"].astype(str) == "True"
     df["tags"] = df["tags"].map(json.loads)
     return df
@@ -83,7 +84,7 @@ def it_tag_only_markdown(current: pd.DataFrame, base: pd.DataFrame) -> str:
         "reviewed on 2026-10-10): IT by the tag rule only, and \"it\" was the only IT tag. "
         "The column \"after review\" is the current filter result.\n",
         f"- Postings: {len(sel)} (by label: {by_label})",
-        f"- Still IT after the review fixes: {n_still}; now non-IT: {len(table) - n_still}\n",
+        f"- Still IT with the current filter: {n_still}; now non-IT: {len(table) - n_still}\n",
         _md_table(table),
     ])
 
@@ -176,22 +177,24 @@ def review_main_markdown(main: pd.DataFrame) -> str:
 # ---------------------------------------------------------------------------
 # "Changes after review" section for reports/it_filter_audit.md
 # ---------------------------------------------------------------------------
-def changes_markdown(current: pd.DataFrame, base: pd.DataFrame) -> str:
-    m = base[["id", "is_it", "it_reason", "label"]].merge(
-        current[["id", "title", "is_it", "it_reason", "it_title_detail", "it_tag_hits"]],
+def changes_markdown(before: pd.DataFrame, after: pd.DataFrame, heading: str, note: str,
+                     *, all_level_titles: bool = False) -> str:
+    """Flips between two filter states (both with id, title, is_it, it_reason,
+    it_title_detail, it_tag_hits; label taken from `before`)."""
+    m = before[["id", "is_it", "it_reason", "label"]].merge(
+        after[["id", "title", "is_it", "it_reason", "it_title_detail", "it_tag_hits"]],
         on="id", suffixes=("_before", "_after"))
     level = m["label"].isin(["entry", "experienced"])
-    out = ["## Changes after review\n",
-           "Compared with the baseline reports/it_filter_before_review.csv (filter state "
-           "reviewed on 2026-10-10). Fixes: bare tag \"it\" removed (Fix 1), sales / business-"
-           "development titles without an IT term stay non-IT regardless of tags (Fix 2), "
-           "security title terms (Fix 3).\n"]
+    out = [f"## {heading}\n", note + "\n"]
     for name, mask in [("IT -> non-IT", m["is_it_before"] & ~m["is_it_after"]),
                        ("non-IT -> IT", ~m["is_it_before"] & m["is_it_after"])]:
-        part = m[mask].sort_values("title")
         out.append(f"### {name}: {int(mask.sum())} postings "
                    f"({int((mask & level).sum())} of them entry/experienced)\n")
-        show = part.head(30)
+        if all_level_titles:
+            show = m[mask & level].sort_values("title")
+            out.append("Every entry/experienced posting that flipped:\n")
+        else:
+            show = m[mask].sort_values("title").head(30)
         out.append(_md_table(pd.DataFrame({
             "title": show["title"], "label": show["label"],
             "before": show["it_reason_before"],
@@ -199,6 +202,51 @@ def changes_markdown(current: pd.DataFrame, base: pd.DataFrame) -> str:
                       zip(show["it_reason_after"], show["it_title_detail"], show["it_tag_hits"])],
         })))
     return "\n".join(out)
+
+
+def changes_sections(current: pd.DataFrame) -> str:
+    """'Changes after review' (baseline -> round 1) and 'Changes in round 2'
+    (round 1 -> current) for reports/it_filter_audit.md."""
+    base, round1 = read_baseline(), read_baseline(config.IT_ROUND1_CSV)
+    text = ""
+    if base is not None and round1 is not None:
+        text += "\n" + changes_markdown(
+            base, round1, "Changes after review",
+            "Round 1: reports/it_filter_before_review.csv (state reviewed on 2026-10-10) -> "
+            "reports/it_filter_after_round1.csv. Fixes: bare tag \"it\" removed (Fix 1), sales / "
+            "business-development titles without an IT term stay non-IT regardless of tags "
+            "(Fix 2), security title terms (Fix 3).")
+    if round1 is not None:
+        cur = current.assign(label=[label_posting(j) for j in current["job_types"]])
+        text += "\n" + changes_markdown(
+            round1, cur, "Changes in round 2",
+            "reports/it_filter_after_round1.csv -> current filter. Fixes: SALES vs DEVELOPMENT "
+            "exceptions and ROLE vs DOMAIN terms (Fix A), \"entwickler\" only standalone or "
+            "after an IT prefix (Fix B), AI rule, new ROLE / DOMAIN terms and the tag "
+            "\"helpdesk\" (Fix C).", all_level_titles=True)
+    return text
+
+
+# ---------------------------------------------------------------------------
+# Entry/experienced postings that are IT only because of their tags
+# ---------------------------------------------------------------------------
+def it_tag_only_main_markdown(current: pd.DataFrame) -> str:
+    level = current[current["label"].isin(["entry", "experienced"])]
+    sel = level[level["it_reason"] == "tag"].sort_values(["company_name", "title"])
+    table = pd.DataFrame({"title": sel["title"], "company": sel["company_name"],
+                          "tags": sel["tags"].map(_tags_str), "IT tags": sel["it_tag_hits"],
+                          "label": sel["label"]})
+    top = Counter(t for hits in sel["it_tag_hits"] for t in hits.split(", ")).most_common(15)
+    return "\n".join([
+        "# Entry/experienced postings that are IT only because of their tags\n",
+        "IT by the tag rule, with no ROLE or DOMAIN term in the title (unique postings, before "
+        "duplicate removal). Some of these are non-IT roles at software companies whose tags "
+        "describe the company rather than the job. Nothing is changed because of this list; "
+        "it is a documented limitation.\n",
+        f"- Postings: {len(sel)} (by label: {sel['label'].value_counts().to_dict()})",
+        "- Most frequent IT tags among them: " + ", ".join(f"{t} {c}" for t, c in top) + "\n",
+        _md_table(table),
+    ])
 
 
 def write_review_reports(flat: pd.DataFrame, main: pd.DataFrame) -> None:
@@ -209,6 +257,7 @@ def write_review_reports(flat: pd.DataFrame, main: pd.DataFrame) -> None:
                                                 encoding="utf-8")
     config.LABEL_COOCCURRENCE_MD.write_text(label_cooccurrence_markdown(flat), encoding="utf-8")
     config.IT_REVIEW_MAIN_MD.write_text(review_main_markdown(main), encoding="utf-8")
+    config.IT_TAG_ONLY_MAIN_MD.write_text(it_tag_only_main_markdown(current), encoding="utf-8")
 
 
 def main(argv=None) -> int:
@@ -217,10 +266,15 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="IT-filter and label review reports")
     ap.add_argument("--freeze-baseline", action="store_true",
                     help="store the current filter result as the review baseline (once)")
+    ap.add_argument("--freeze-round1", action="store_true",
+                    help="store the current filter result as the round-1 state (once)")
     args = ap.parse_args(argv)
     flat = read_flat(config.FLAT_CSV)
     if args.freeze_baseline:
         freeze_baseline(flat)
+        return 0
+    if args.freeze_round1:
+        freeze_baseline(flat, config.IT_ROUND1_CSV)
         return 0
     main_rows = pd.read_csv(config.MAIN_CSV, encoding="utf-8")
     main_rows["tags"] = main_rows["tags"].map(json.loads)

@@ -37,3 +37,13 @@ Can the experience level (entry-level vs experienced) of a non-IT vacancy be pre
 - Never invent numbers in text: copy them from executed outputs, then re-run to confirm they still match.
 - Keyword and word lists are fixed in src/config.py before modelling and are never tuned on results.
 - Commit after each step that produces working code.
+
+## Filter and leakage decisions (frozen 2026-10-10)
+- Tags: a posting is IT if any normalized tag is in IT_TAGS (brief list plus additions; the bare tag "it" is excluded, "engineering" alone is not IT) - unless its title has an exception phrase, then tags are ignored.
+- Title terms: ROLE terms name an IT job (developer, data engineer, solution architect, cto, ...); DOMAIN terms name an IT topic or technology (software, SAP, ERP, Microsoft, the "IT" token, ...); without exceptions any ROLE or DOMAIN term makes the posting IT.
+- Exceptions are removed from the title first: with a SALES exception (sales, vertrieb*, business develop*, account executive, account manager) only a ROLE term in the rest makes it IT; with a DEVELOPMENT exception (produktentwickl*, projektentwickl*, personalentwickl*, ...) a ROLE or DOMAIN term does.
+- "entwickler" is a ROLE term only standalone or after an IT prefix (software, anwendungs, web, sap, java, ...); "informatik" matches inside compounds.
+- AI rule (ROLE): an AI word (ai, ki, genai, llm, agentic, machine learning, artificial intelligence) together with engineer / ingenieur / architect / architekt / developer / entwickler, also inside compounds.
+- The IT filter and the label mapping are frozen; later steps must not change src/it_filter.py, src/labels.py or their word lists.
+- Tags that are level words (see reports/leakage_checks.md) are ignored when building tag features.
+- README limitations must include: (1) pagination over a live list (7291 job objects for 6790 unique slugs); (2) 'Hilfstätigkeit / Student' is one combined source category; (3) 165 postings marked both entry and student were treated as student; (4) some non-IT roles at software companies are excluded as IT because of company-wide tags (count from reports/it_tag_only_main.md); (5) the IT filter is rule-based and audited by samples in reports/it_filter_audit.md.

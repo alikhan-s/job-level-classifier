@@ -28,6 +28,9 @@ JOB_TYPES_MAPPING_CSV = REPORTS_DIR / "job_types_mapping.csv"
 IT_FILTER_AUDIT_MD = REPORTS_DIR / "it_filter_audit.md"
 COLLECTION_REPORT_MD = REPORTS_DIR / "collection_report.md"
 IT_BASELINE_CSV = REPORTS_DIR / "it_filter_before_review.csv"
+IT_ROUND1_CSV = REPORTS_DIR / "it_filter_after_round1.csv"
+IT_TAG_ONLY_MAIN_MD = REPORTS_DIR / "it_tag_only_main.md"
+LEAKAGE_CHECKS_MD = REPORTS_DIR / "leakage_checks.md"
 IT_TAG_ONLY_REVIEW_MD = REPORTS_DIR / "it_tag_only_review.md"
 LABEL_COOCCURRENCE_MD = REPORTS_DIR / "label_cooccurrence.md"
 IT_REVIEW_MAIN_MD = REPORTS_DIR / "it_filter_review_main.md"
@@ -123,8 +126,9 @@ IT_TAGS_SEED = [
 # (seen on many sales / marketing / finance / customer-service postings):
 # industry tags (saas, tech, computer software, internet and software,
 # information technology and services), generic words (development, data,
-# security, support, crm, digitalisierung, webprojekte, sap, helpdesk) and
-# "ai" / "ki" / "künstliche intelligenz".
+# security, support, crm, digitalisierung, webprojekte, sap) and
+# "ai" / "ki" / "künstliche intelligenz". "helpdesk" was added in round 2 at the
+# user's request (Fix C).
 IT_TAGS_ADDED: list[str] = [
     # functions
     "system and network administration", "sap/erp consulting", "applications administration",
@@ -147,72 +151,112 @@ IT_TAGS_ADDED: list[str] = [
     # cloud / technologies
     "cloud", "cloud engineer", "cloud infrastructure", "postgresql", "terraform", "git", "api",
     "apis", "django", "fastapi", "microsoft azure", "virtualisierung",
+    # round 2 (user: Fix C)
+    "helpdesk",
 ]
 
-# Title rule, case-insensitive.
-# Matching: each term must start at a word boundary; it may be followed by more
-# letters (so "software" matches "Softwareentwicklung", "developer" matches
-# "Developers"). A space or hyphen inside a term matches any run of spaces or
-# hyphens, or nothing (so "full stack" matches "Full Stack", "Full-Stack",
-# "Fullstack").
-TITLE_IT_TERMS_SEED = [
+# Title rule (round 2, user review 2026-10-10; FROZEN after this round).
+# Matching, case-insensitive unless stated: each term must start at a word
+# boundary and may be followed by more letters ("developer" matches
+# "Developers", "software" matches "Softwareentwicklung"); a space or hyphen
+# inside a term matches any run of spaces or hyphens, or nothing ("full stack"
+# = "Full-Stack" = "Fullstack").
+#
+# ROLE terms name an IT job. DOMAIN terms name an IT topic or technology.
+# Every term is in exactly one list. Logic (src/it_filter.py):
+#   1. remove every exception phrase (with the rest of its word);
+#   2. SALES exception present -> IT only if the rest has a ROLE term (tags ignored);
+#   3. else DEVELOPMENT exception present -> IT if the rest has a ROLE or DOMAIN
+#      term (tags ignored);
+#   4. else IT if the title has a ROLE or DOMAIN term, or any IT tag.
+TITLE_ROLE_TERMS = [
+    # from the project brief
+    "developer", "programmer", "programmierer", "devops", "site reliability",
+    "data scientist", "data engineer", "data analyst", "ml engineer", "ai engineer",
+    "frontend", "front end", "backend", "back end", "full stack", "web developer",
+    "app developer", "fachinformatiker", "systemadministrator", "netzwerkadministrator",
+    "network engineer", "cloud engineer", "cloud architect", "security engineer",
+    "qa engineer", "test automation", "software tester",
+    # added in round 1 (vocabulary review and review fixes)
+    "system administrator", "systems administrator", "network administrator",
+    "platform engineer", "infrastructure engineer", "analytics engineer", "data architect",
+    "solution architect", "solutions architect", "solution architekt", "solutions architekt",
+    "enterprise architect", "enterprise architekt", "tech lead", "techlead",
+    # added in round 2 (user: Fix A, Fix C)
+    "software engineer", "software architect", "softwarearchitekt", "machine learning engineer",
+    "forward deployed", "qa automation", "chief technology officer",
+]
+TITLE_ROLE_WHOLE_WORDS = ["sre", "dba", "cto"]
+
+# Fix B: "entwickler" is a ROLE term only as a standalone word ("Entwickler
+# (m/w/d)", "Entwickler:in") or in a compound whose first part is one of these
+# prefixes, glued or joined by a hyphen or space ("Softwareentwickler",
+# "SAP-Entwickler"). Other compounds (Hardwareentwickler, Rezepturentwickler,
+# ...) are not IT terms.
+ENTWICKLER_IT_PREFIXES = [
+    "software", "anwendungs", "applikations", "web", "app", "frontend", "front-end",
+    "backend", "back-end", "fullstack", "full-stack", "java", "javascript", "python", "php",
+    "sap", "abap", "datenbank", "mobile", "ios", "android", "game", "spiele", "salesforce",
+    "embedded", "cloud", "ki", "ai", "bi", "erp", "crm", "plattform", "it",
+]
+
+# Fix C: AI rule (a ROLE hit). The title contains one of AI_WORDS as a whole
+# word or hyphen-joined prefix ("KI-Architekt") AND one of AI_ROLE_WORDS
+# anywhere, also inside compounds ("Automatisierungsingenieur").
+AI_WORDS = ["ai", "ki", "artificial intelligence", "genai", "llm", "agentic",
+            "machine learning"]
+AI_ROLE_WORDS = ["engineer", "ingenieur", "architect", "architekt", "developer", "entwickler"]
+
+TITLE_DOMAIN_TERMS = [
+    # from the project brief
+    "software", "machine learning", "android", "cyber", "it-security", "it security",
+    "informationssicherheit", "sap developer", "sap consultant", "salesforce developer",
+    "sysadmin",
+    # added in round 1
+    "netzwerk engineer", "system engineer", "cloud operations", "cloud platform",
+    "cloud native", "kubernetes", "data platform", "database", "erp consultant",
+    "founding engineer", "firewall", "linux", "microsoft 365", "azure", "vmware",
+    "ruby on rails", "python", "level support", "1st level", "2nd level", "3rd level",
+    "managed services", "systemadministration", "atlassian", "microsoft dynamics",
+    "dynamics 365", "infor ln", "threat intelligence", "soc analyst", "soc engineer",
+    "security operations center", "penetration test", "pentest", "incident response",
+    # added in round 2 (user: Fix C)
+    "information security", "power bi", "bi analyst", "business intelligence",
+]
+# Whole words only. "ios" from the brief; sap, edv, m365, isms, erp, oracle from
+# round 1; microsoft from round 2.
+TITLE_DOMAIN_WHOLE_WORDS = ["ios", "sap", "edv", "m365", "isms", "erp", "oracle", "microsoft"]
+# Matched inside compounds too ("Wirtschaftsinformatik", "Medieninformatik").
+TITLE_DOMAIN_INFIX = ["informatik"]
+# DOMAIN: case-SENSITIVE token "IT" as a standalone word or prefix
+# ("IT-Administrator", "IT Support"); the English word "it" never matches.
+TITLE_IT_UPPER_TOKEN = "IT"
+
+# Title terms given in the project brief (the audit marks every other term as added).
+TITLE_TERMS_FROM_BRIEF = [
     "developer", "entwickler", "programmer", "programmierer", "software", "devops",
-    "site reliability", "data scientist", "data engineer", "data analyst",
-    "machine learning", "ml engineer", "ai engineer", "frontend", "front end",
-    "backend", "back end", "full stack", "web developer", "app developer",
-    "android", "informatik", "fachinformatiker", "systemadministrator", "sysadmin",
-    "netzwerkadministrator", "network engineer", "cloud engineer",
-    "cloud architect", "cyber", "it-security", "it security",
-    "informationssicherheit", "security engineer", "qa engineer",
+    "site reliability", "sre", "data scientist", "data engineer", "data analyst",
+    "machine learning", "ml engineer", "ai engineer", "frontend", "front end", "backend",
+    "back end", "full stack", "web developer", "app developer", "ios", "android", "informatik",
+    "fachinformatiker", "systemadministrator", "sysadmin", "netzwerkadministrator",
+    "network engineer", "cloud engineer", "cloud architect", "cyber", "it-security",
+    "it security", "informationssicherheit", "security engineer", "qa engineer",
     "test automation", "software tester", "sap developer", "sap consultant",
     "salesforce developer",
 ]
-# Short tokens that must be whole words (both boundaries).
-TITLE_IT_WHOLE_WORDS_SEED = ["sre", "ios"]
-# German compound heads that may also appear INSIDE a word
-# ("Anwendungsentwickler", "Wirtschaftsinformatiker").
-TITLE_IT_INFIX_SEED = ["entwickler", "informatik"]
-# Added after reviewing NON-IT titles in snapshot 20261010T040328Z (clear IT
-# roles the seed missed). Not added (mixed IT / non-IT in this sample): AI-
-# labelled roles (strategist, consultant, creator, ...), "product engineer",
-# "cto" (also "CTO Office" assistant roles), "erp" alone.
-TITLE_IT_TERMS_ADDED: list[str] = [
-    "system administrator", "systems administrator", "network administrator",
-    "netzwerk engineer", "system engineer", "platform engineer", "infrastructure engineer",
-    "cloud operations", "cloud platform", "cloud native", "kubernetes", "analytics engineer",
-    "data architect", "data platform", "database", "solution architect", "solutions architect",
-    "erp consultant", "tech lead", "techlead", "founding engineer",
-    # Fix 1 (review 2026-10-10): clearly IT roles among the postings whose only
-    # IT signal was the bare tag "it" (reports/it_tag_only_review.md). Not added
-    # (mixed): AI-labelled roles, "data center" (also construction project
-    # leads), "systems engineer" alone, "storage", "hosting".
-    "firewall", "linux", "microsoft 365", "azure", "vmware", "ruby on rails", "python",
-    "level support", "1st level", "2nd level", "3rd level", "managed services",
-    "systemadministration", "atlassian", "microsoft dynamics", "dynamics 365", "infor ln",
-    "solution architekt", "solutions architekt", "enterprise architect", "enterprise architekt",
-    # Fix 3 (review 2026-10-10): security roles.
-    "threat intelligence", "soc analyst", "soc engineer", "security operations center",
-    "penetration test", "pentest", "incident response",
-]
-# Whole-word additions: every title with the word "SAP" in this sample is an
-# SAP role (consultant, developer, tester, architect, SAP project manager).
-# Fix 1: edv (= IT in German), m365, dba, isms, erp, oracle.
-TITLE_IT_WHOLE_WORDS_ADDED: list[str] = ["sap", "edv", "m365", "dba", "isms", "erp", "oracle"]
 
-# Case-SENSITIVE token "IT" as a standalone word or prefix ("IT-Administrator",
-# "IT Support"); the English word "it" never matches.
-TITLE_IT_UPPER_TOKEN = "IT"
+# Title exceptions. Stems match at a word start and remove the rest of their
+# word ("Vertriebsmitarbeiter", "Business Developer:in", "Key Account Managerin").
+SALES_EXCEPTION_STEMS = ["business develop", "geschäftsentwickl", "vertrieb",
+                         "account executive", "account manager"]
+# Whole words ("sales" must not match "Salesforce").
+SALES_EXCEPTION_WHOLE_WORDS = ["sales"]
+DEVELOPMENT_EXCEPTION_STEMS = ["produktentwickl", "product develop", "projektentwickl",
+                               "project develop", "personalentwickl", "organisationsentwickl"]
 
-# Titles matching any of these stay NON-IT under the title rule (the tag rule
-# is independent). Stems are matched like TITLE_IT_TERMS (word start, may be
-# followed by more letters) so gendered and noun forms are covered:
-# "business develop" -> developer / development, "produktentwickl" ->
-# Produktentwickler / Produktentwicklerin / Produktentwicklung.
-TITLE_NON_IT_EXCEPTION_STEMS_SEED = [
-    "business develop", "geschäftsentwickl", "vertrieb",
-    "produktentwickl", "product develop", "personalentwickl",
-    "organisationsentwickl",
-]
-# Whole-word exceptions ("sales" must not match "Salesforce").
-TITLE_NON_IT_EXCEPTION_WHOLE_WORDS_SEED = ["sales"]
-TITLE_NON_IT_EXCEPTIONS_ADDED: list[str] = []
+# ---------------------------------------------------------------------------
+# Leakage checks (src/leakage.py). A tag is a level word if src/labels.py maps
+# it to ENTRY / EXPERIENCED / STUDENT by exact table lookup, or it is one of
+# these words. Such tags are ignored when tag features are built.
+# ---------------------------------------------------------------------------
+LEVEL_TAG_EXTRA_WORDS = ["professional", "einstieg", "junior", "senior", "mid"]
