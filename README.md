@@ -126,4 +126,32 @@ jupyter notebook notebooks/Midterm_Experience_Level.ipynb   # kernel "arbeitnow-
 
 ## Results
 
-To be filled after the notebook.
+From [notebooks/Midterm_Experience_Level.ipynb](notebooks/Midterm_Experience_Level.ipynb) (all numbers copied from its outputs). Positive class: entry-level.
+
+**Model choice (5-fold stratified CV on the 1408 training rows, highest mean macro-F1; [reports/chosen_model.json](reports/chosen_model.json)):** SVC(kernel="rbf", C=10, class_weight=None) on all 22 features.
+
+| model (tuned) | CV macro-F1 | fold SD | F1 entry | F1 experienced |
+|---|---|---|---|---|
+| **SVM (rbf, C=10)** | **0.720** | 0.062 | 0.500 | 0.939 |
+| DecisionTree (max_depth=10) | 0.716 | 0.044 | 0.500 | 0.933 |
+| LogisticRegression (C=10) | 0.708 | 0.053 | 0.478 | 0.937 |
+| KNN (k=1) | 0.673 | 0.035 | 0.434 | 0.912 |
+| dummy most_frequent | 0.464 | 0.000 | 0.000 | 0.928 |
+| dummy stratified | 0.491 | 0.041 | 0.128 | 0.854 |
+
+The SVM, the tree and LogisticRegression are practically tied (differences below one fold SD); the pre-stated rule decided. One improvement attempt (class_weight="balanced") gave a mean gain of 0.001 in 2 of 5 folds: no change.
+
+**Test rows (353 postings, 47 entry-level, used once):**
+
+| model | accuracy | balanced accuracy | macro-F1 | F1 entry | F1 experienced | precision entry | recall entry |
+|---|---|---|---|---|---|---|---|
+| **SVM (chosen)** | 0.909 | 0.732 | **0.769** | 0.590 | 0.949 | 0.742 | 0.489 |
+| dummy most_frequent | 0.867 | 0.500 | 0.464 | 0.000 | 0.929 | 0.000 | 0.000 |
+| dummy stratified | 0.748 | 0.449 | 0.449 | 0.043 | 0.855 | 0.043 | 0.043 |
+
+- Test macro-F1 0.769, bootstrap 95% interval [0.695, 0.835]; the CV estimate 0.720 (fold SD 0.062) lies inside it.
+- Goal check on test (not used for any decision): DecisionTree 0.694, KNN 0.733, SVM 0.769 macro-F1, all above both dummies; every class F1 is above both dummies.
+- Research question: the title adds the most (A -> A+B: +0.149 CV macro-F1, all 5 folds); the description adds +0.043 (4 of 5 folds).
+- Company-grouped CV (StratifiedGroupKFold): macro-F1 0.690 instead of 0.720, so part of the score comes from recognising companies.
+- Without the seniority-like role tags ("team leader", "chief executives", "directors"): CV macro-F1 0.716 instead of 0.720.
+- With the student postings added as entry-level: CV macro-F1 0.897 (an easier task; not used).
