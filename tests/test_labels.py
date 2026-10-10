@@ -72,5 +72,5 @@ def test_mapping_flags_frequent_unknown_strings_first():
     (["Dual studies", "Berufseinstieg"], "student"),
     (["Freiberufler / Selbstständiger", "Freelance"], "none"),
 ])
-def test_user_decided_strings(job_types, expected):
+def test_added_strings(job_types, expected):
     assert label_posting(job_types) == expected

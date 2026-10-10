@@ -46,7 +46,7 @@ def test_non_it_titles(title):
 
 
 def test_sales_exception_needs_role_term():
-    # Round 2, Fix A: after removing a SALES phrase only a ROLE term makes it IT
+    # after removing a SALES phrase only a ROLE term makes it IT
     assert is_it("Vertriebsmitarbeiter Software (m/w/d)", ["Engineering"])[0] is False
     assert is_it("Vertriebsmitarbeiter Softwareentwickler (m/w/d)", [])[0] is True
 
@@ -75,7 +75,7 @@ def test_audit_on_empty_table():
     ("Solution Architect (m/w/d)", True),
     ("Sapporo Restaurant Koch", False),
     ("Product Engineer - Steel", False),
-    # Round 2, Fix A: "sales" is removed, only the DOMAIN term "SAP" remains -> non-IT
+    # "sales" is removed, only the DOMAIN term "SAP" remains -> non-IT
     ("SAP Sales Executive", False),
     ("Sales Executive", False),
 ])
@@ -83,7 +83,7 @@ def test_added_title_terms(title, expected):
     assert is_it(title, [])[0] is expected
 
 
-# Fix 2 (review 2026-10-10): sales / business-development titles without an IT
+# Sales / business-development titles without an IT
 # term in the rest of the title are NON-IT regardless of their tags.
 @pytest.mark.parametrize("title, tags, expected", [
     ("Sales Manager/Assistant KI-Hardware (HPC Server/Cloud, Künstliche Intelligenz)",
@@ -97,12 +97,12 @@ def test_exception_phrases_removed_before_title_terms(title, tags, expected):
     assert is_it(title, tags)[0] is expected
 
 
-# Fix 3: security roles.
+# Security roles.
 def test_threat_intelligence_is_it():
     assert is_it("Senior Threat Intelligence Consultant (m/w/d)", [])[0] is True
 
 
-# Fix 1: the bare tag "it" is no longer an IT signal; specific it-* tags are.
+# The bare tag "it" is not an IT signal; specific it-* tags are.
 @pytest.mark.parametrize("title, tags, expected", [
     ("Kuvertieroperator (w/m/d)", ["IT"], False),
     ("Absicherungsspezialist - Kredit im Homeoffice (w/m/d)", ["Remote", "IT"], False),
@@ -116,9 +116,9 @@ def test_bare_it_tag_removed(title, tags, expected):
 
 
 # ---------------------------------------------------------------------------
-# Review round 2 (2026-10-10)
+# Exceptions, ROLE / DOMAIN terms, "entwickler" and the AI rule
 # ---------------------------------------------------------------------------
-# Fix A: SALES exceptions need a ROLE term in the rest; DEVELOPMENT exceptions
+# SALES exceptions need a ROLE term in the rest; DEVELOPMENT exceptions
 # need a ROLE or DOMAIN term; tags are ignored in both cases.
 @pytest.mark.parametrize("title, tags, expected", [
     ("(Senior) Account Executive - Software Sales (d/f/m)", [], False),
@@ -133,11 +133,11 @@ def test_bare_it_tag_removed(title, tags, expected):
     ("Key Account Manager Software (m/w/d)", ["Software Development"], False),
     ("Produktentwickler Software (m/w/d)", [], True),  # development exception + DOMAIN
 ])
-def test_round2_exceptions(title, tags, expected):
+def test_exception_kinds(title, tags, expected):
     assert is_it(title, tags)[0] is expected
 
 
-# Fix B: "entwickler" only standalone or after an IT prefix.
+# "entwickler" only standalone or after an IT prefix.
 @pytest.mark.parametrize("title, expected", [
     ("Softwareentwickler (m/w/d)", True),
     ("Anwendungsentwickler (m/w/d)", True),
@@ -148,11 +148,11 @@ def test_round2_exceptions(title, tags, expected):
     ("Verpackungsentwickler (m/w/d)", False),
     ("Wirtschaftsinformatiker (m/w/d)", True),
 ])
-def test_round2_entwickler(title, expected):
+def test_entwickler_prefixes(title, expected):
     assert is_it(title, [])[0] is expected
 
 
-# Fix C: AI rule and new ROLE / DOMAIN terms.
+# AI rule and further ROLE / DOMAIN terms.
 @pytest.mark.parametrize("title, expected", [
     ("AI & Automation Engineer (m/w/d)", True),
     ("KI-Architekt:in (m/w/d)", True),
@@ -167,7 +167,7 @@ def test_round2_entwickler(title, expected):
     ("KI-Compliance-Manager:in (m/w/d)", False),
     ("Senior OT / SCADA & Automation Engineer (80–100%)", False),
 ])
-def test_round2_ai_and_new_terms(title, expected):
+def test_ai_rule_and_terms(title, expected):
     assert is_it(title, [])[0] is expected
 
 

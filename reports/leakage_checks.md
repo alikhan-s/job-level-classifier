@@ -2,7 +2,7 @@
 
 Over the FINAL main rows: 1761 (entry 235, experienced 1526). Descriptions are cleaned with src.text_utils.html_to_text.
 
-## CHECK D: tags that are level words
+## Check 1: tags that are level words
 
 A tag is a level word if src/labels.py maps its normalized form to ENTRY, EXPERIENCED or STUDENT by exact table lookup, or it is one of professional, einstieg, junior, senior, mid (config.LEVEL_TAG_EXTRA_WORDS). These tags are ignored when tag features are built (src.leakage.is_level_tag).
 
@@ -133,7 +133,7 @@ Not counted as level words: tags that src/labels.py reaches only through its key
 | team lead trading & risk | EXPERIENCED | 1 | 0 | 1 |
 | vendor management | EXPERIENCED | 1 | 0 | 1 |
 
-## CHECK E (1): job_types level strings echoed in the description
+## Check 2: job_types level strings echoed in the description
 
 Whole word / phrase, case-insensitive, in the cleaned description. Left: main rows whose job_types carry the string; right: main rows that do not.
 
@@ -153,7 +153,7 @@ Whole word / phrase, case-insensitive, in the cleaned description. Left: main ro
 | manager | 41 | 43.9% | 1720 | 24.0% |
 | executive | 20 | 25.0% | 1741 | 2.9% |
 
-## CHECK E (2): structured level lines in the description
+## Check 3: structured level lines in the description
 
 Pattern: `(karrierestufe|erfahrungsstufe|erfahrungslevel|berufslevel|experience level|career level|seniority level|seniority|job level)\s*[:：]` (case-insensitive).
 

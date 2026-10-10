@@ -6,11 +6,26 @@ Course: Machine Learning, Astana IT University (midterm project)
 
 Data collected: 2026-10-10, 04:03:28–04:05:53 UTC (Arbeitnow snapshot 20261010T040328Z)
 
-AITU Machine Learning midterm: predicting the experience level (entry-level vs experienced) of non-IT job postings from the Arbeitnow Job Board API. The fixed project decisions are in [CLAUDE.md](CLAUDE.md).
+AITU Machine Learning midterm: predicting the experience level (entry-level vs experienced) of non-IT job postings from the Arbeitnow Job Board API. Our design decisions are summarised in [Design decisions](#design-decisions).
 
 ## Question
 
 Can the experience level (entry-level vs experienced) of a non-IT vacancy be predicted from its title, company, location, tags, publication date and description?
+
+## Design decisions
+
+We fixed these decisions before modelling; the notebook follows them.
+
+- **Data and unit.** One source, the public Arbeitnow Job Board API (no key); one observation = one job posting, `id` = the Arbeitnow slug. A second source (Jobicy) was planned only for the case of fewer than 1500 rows and was not needed.
+- **Target.** y = 1 for entry-level, y = 0 for experienced, derived only from the `job_types` field by [src/labels.py](src/labels.py). Postings without a level string ("none") and postings with both an entry and an experienced string ("conflict") are excluded. Student-type postings (internships, working students, Werkstudent, Praktikum, Ausbildung, apprenticeships, thesis) are excluded from the main dataset and kept in `data/processed/jobs_students_sensitivity.csv` (y = 1) for a sensitivity check only; when a posting carries a student string, "student" wins. `job_types` is never a feature in any form.
+- **Scope: non-IT postings only.** [src/it_filter.py](src/it_filter.py) decides from the title and the tags only, never from `job_types` or the label (summary in [Scope rule](#scope-rule-non-it-only)). The rules were fixed on 2026-10-10 after two audits of samples; the label mapping and the filter were not changed afterwards.
+- **Features.** Structured columns plus hand-made features from the title and the description (lengths, keyword flags and counts, years of experience, language); no TF-IDF or embeddings. All keyword and cue lists are fixed in [src/config.py](src/config.py) before modelling and are never tuned on results.
+- **Leakage rules.** Tags that are level words (labelled ENTRY / EXPERIENCED / STUDENT by the label tables, or professional, einstieg, junior, senior, mid; see [reports/leakage_checks.md](reports/leakage_checks.md)) are ignored when tag features are built. Seniority-like role tags ("team leader", "chief executives", "directors") are job-function categories, not the `job_types` field (only 59 of the 102 "team leader" main rows also have "teamleitung" in `job_types`, and 3 are entry), so we keep them; replacing them by "none" changes CV macro-F1 only from 0.720 to 0.716 (notebook section 12).
+- **Fixed split.** One stratified 80/20 split with random_state=42, stored in [data/processed/split.csv](data/processed/split.csv) and never regenerated silently.
+- **Cross-validation.** StratifiedKFold(n_splits=5, shuffle=True, random_state=42) on the training rows only, with all preprocessing inside one sklearn Pipeline; StratifiedGroupKFold grouped by company as an extension.
+- **Baselines and models.** DummyClassifier (most_frequent; stratified, random_state=42); LogisticRegression as the reference, DecisionTreeClassifier, KNeighborsClassifier and SVC (the last two on scaled features). random_state=42 everywhere.
+- **Model choice.** The model with the highest mean CV macro-F1 is chosen; F1 per class, precision and recall for entry-level, balanced accuracy and accuracy are reported next to it.
+- **Test rows.** The test rows were used exactly once, in the final section of the notebook, after the decision was saved in [reports/chosen_model.json](reports/chosen_model.json). The notebook never uses the network.
 
 ## Sources and terms
 
@@ -41,7 +56,7 @@ One job posting; `id` = the Arbeitnow slug.
 
 ## Scope rule (non-IT only)
 
-[src/it_filter.py](src/it_filter.py) decides from the title and the tags only (never from job_types or the label); it is frozen after two review rounds ([reports/it_filter_audit.md](reports/it_filter_audit.md)):
+[src/it_filter.py](src/it_filter.py) decides from the title and the tags only (never from job_types or the label); its rules were fixed after two audits of samples ([reports/it_filter_audit.md](reports/it_filter_audit.md)):
 
 - Tags: IT if any tag is an IT tag (software development, it security, sap/erp consulting, python, ...); the bare tag "it" and "engineering" alone are not IT.
 - Title: ROLE terms name an IT job (developer, data engineer, solution architect, cto, ...); DOMAIN terms name an IT topic (software, SAP, ERP, Microsoft, the "IT" token, ...).
@@ -111,7 +126,7 @@ Fixed split ([data/processed/split.csv](data/processed/split.csv), stratified 80
 - The same job can appear twice, posted in German and in English (different titles, so the exact-duplicate rule keeps both).
 - All keyword and cue lists are hand-made (fixed before modelling, never tuned on results); they miss synonyms and can match unrelated words.
 - The label is a single category chosen by the employer and can be wrong (see the Flutter example above).
-- Tags that are level words (reports/leakage_checks.md, CHECK D) are ignored when building tag features to avoid leakage.
+- Tags that are level words (reports/leakage_checks.md, check 1) are ignored when building tag features to avoid leakage.
 - Seniority-like role tags ("team leader", "chief executives", "directors") stay allowed in primary_tag: they are job-function categories, not the job_types field (only 59 of the 102 "team leader" main rows also have "teamleitung" in job_types, and 3 are entry). They are still strongly associated with the experienced class, so the notebook measures their effect in a sensitivity check.
 
 ## How to reproduce
@@ -120,15 +135,23 @@ Fixed split ([data/processed/split.csv](data/processed/split.csv), stratified 80
 python -m venv .venv
 # Windows: .venv\Scripts\activate      Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-python -m ipykernel install --user --name arbeitnow-ml
 
 python -m src.collect_arbeitnow        # optional: adds a new raw snapshot (uses the network)
 python -m src.build_dataset            # rebuilds data/processed and reports/ from data/raw
 python -m pytest                       # all tests
-jupyter notebook notebooks/Midterm_Experience_Level.ipynb   # kernel "arbeitnow-ml"; no network
+jupyter notebook notebooks/Midterm_Experience_Level.ipynb   # kernel "Python 3"; no network
 ```
 
 `python -m src.build_dataset` never overwrites `data/processed/split.csv`; if the set of main ids changes (for example after a new snapshot) it stops with an error, and `--resplit` regenerates the split only while no model has been evaluated on the test rows.
+
+## Repository contents
+
+- `src/`: collector (`collect_arbeitnow.py`), raw loader (`load_raw.py`), target mapping (`labels.py`), non-IT filter (`it_filter.py`), word lists and paths (`config.py`), text helpers (`text_utils.py`), features (`features.py`), leakage checks (`leakage.py`), report writers (`reports.py`) and the build (`build_dataset.py`).
+- `tests/`: pytest suite for the collector, loader, labels, filter, text helpers, features and the build.
+- `data/raw/arbeitnow/<UTC timestamp>/`: API responses exactly as received, with `manifest.json` (sha256 of every page).
+- `data/processed/`: `jobs_main.csv`, `jobs_students_sensitivity.csv`, `split.csv`, `feature_columns.json`.
+- `reports/`: `collection_report.md` (snapshots, API terms, funnel), `dataset_report.md` (classes, split, features), `job_types_mapping.csv` (category of every job_types string), `label_cooccurrence.md`, `it_filter_audit.md` (rule, counts, samples), `it_tag_only_main.md`, `leakage_checks.md`, `vocab_job_types.csv` and `vocab_tags.csv` (vocabularies), `chosen_model.json` (the model decision).
+- `notebooks/Midterm_Experience_Level.ipynb`: the analysis, with saved outputs.
 
 ## Run in Google Colab
 

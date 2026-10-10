@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from src import build_dataset, config
+from src import build_dataset
 from src.load_raw import load_arbeitnow, read_flat, save_flat, vocab_table
 
 
