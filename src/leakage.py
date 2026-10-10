@@ -1,11 +1,11 @@
 """Leakage checks on the FINAL main rows (reports/leakage_checks.md).
 
-CHECK D: tags that are level words. A tag is a level word if src/labels.py maps
+Check 1: tags that are level words. A tag is a level word if src/labels.py maps
 its normalized form to ENTRY / EXPERIENCED / STUDENT by exact table lookup, or
 it is in config.LEVEL_TAG_EXTRA_WORDS. These tags are ignored when tag features
 are built (use is_level_tag()).
 
-CHECK E: level strings from job_types echoed in the descriptions, and
+Checks 2 and 3: level strings from job_types echoed in the descriptions, and
 structured level lines ("Karrierestufe: ...") in the descriptions.
 
 Run:  python -m src.leakage
@@ -26,7 +26,7 @@ from src.text_utils import html_to_text, normalize
 LEVEL_CATEGORIES = (ENTRY, EXPERIENCED, STUDENT)
 _EXTRA = {normalize(w) for w in config.LEVEL_TAG_EXTRA_WORDS}
 
-# CHECK E (1): ENTRY / EXPERIENCED strings from job_types (normalized).
+# Check 2: ENTRY / EXPERIENCED strings from job_types (normalized).
 ECHO_STRINGS = ["berufseinstieg", "berufserfahren", "entry", "experienced",
                 "professional / experienced", "teamleitung", "mid", "mid-senior", "traineeship",
                 "trainee-programm", "geschäftsleitung", "manager", "executive"]
@@ -136,7 +136,7 @@ def leakage_report(main: pd.DataFrame, flat: pd.DataFrame) -> tuple[str, dict]:
         f"Over the FINAL main rows: {n} (entry {by_class.get('entry', 0)}, experienced "
         f"{by_class.get('experienced', 0)}). Descriptions are cleaned with "
         "src.text_utils.html_to_text.\n",
-        "## CHECK D: tags that are level words\n",
+        "## Check 1: tags that are level words\n",
         "A tag is a level word if src/labels.py maps its normalized form to ENTRY, EXPERIENCED "
         "or STUDENT by exact table lookup, or it is one of "
         f"{', '.join(config.LEVEL_TAG_EXTRA_WORDS)} (config.LEVEL_TAG_EXTRA_WORDS). These tags "
@@ -153,11 +153,11 @@ def leakage_report(main: pd.DataFrame, flat: pd.DataFrame) -> tuple[str, dict]:
         "information:\n",
         _md_table(pd.DataFrame(kw_rows, columns=["tag", "category (keyword)", "main rows",
                                                  "entry", "experienced"])),
-        "## CHECK E (1): job_types level strings echoed in the description\n",
+        "## Check 2: job_types level strings echoed in the description\n",
         "Whole word / phrase, case-insensitive, in the cleaned description. Left: main rows "
         "whose job_types carry the string; right: main rows that do not.\n",
         _md_table(echo),
-        "## CHECK E (2): structured level lines in the description\n",
+        "## Check 3: structured level lines in the description\n",
         f"Pattern: `{STRUCTURED_LEVEL_RX.pattern}` (case-insensitive).\n",
         f"- Main rows with a structured level line: {n_struct} ({share(n_struct, n)}); "
         f"stop threshold {STOP_SHARE:.0%}.",
@@ -168,7 +168,7 @@ def leakage_report(main: pd.DataFrame, flat: pd.DataFrame) -> tuple[str, dict]:
     ] + [f"- `{s}`" for s in snippets] + [
         "",
         "## Decision\n",
-        ("**STOP**: a stop condition is met; the user decides before Prompt 2." if stop else
+        ("**STOP**: a stop condition is met; decide how to handle it before modelling." if stop else
          "No stop condition met (structured level lines below 1% of main rows, and "
          "\"professional / experienced\" does not appear in any description)."),
     ]

@@ -85,7 +85,7 @@ def mapping_table(job_types_lists) -> pd.DataFrame:
 
     Strings that fell through to OTHER (rule "other") with at least
     REVIEW_MIN_COUNT postings get needs_review=True and are put at the top:
-    they might describe seniority and must be decided by the user.
+    they might describe seniority and need a decision before the build continues.
     Keyword matches whose string also contains a keyword of another level
     category are flagged as well.
     """

@@ -26,7 +26,7 @@ from src.features import (build_features, city_from_location, is_non_place, raw_
                           read_feature_columns, write_feature_columns)
 from src.labels import label_posting, print_mapping_summary
 from src.leakage import write_leakage_report
-from src.review_reports import write_audit, write_mapping_report, write_review_reports
+from src.reports import write_audit, write_label_and_tag_reports, write_mapping_report
 from src.load_raw import load_arbeitnow, read_manifest, save_flat, snapshot_dirs, \
     write_vocab_reports
 from src.text_utils import html_to_text, normalize
@@ -400,7 +400,7 @@ def main(argv=None) -> int:
 
     report = funnel_report(snaps, n_objects, filtered, main_rows, students, dd)
     config.COLLECTION_REPORT_MD.write_text(report, encoding="utf-8")
-    write_review_reports(flat, main_rows)
+    write_label_and_tag_reports(flat)
     leak = write_leakage_report(main_rows, flat)
     if leak["stop"]:
         print("*** Leakage stop condition met: see reports/leakage_checks.md")

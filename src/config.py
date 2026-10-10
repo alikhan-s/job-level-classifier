@@ -1,8 +1,8 @@
 """Paths and fixed word lists for the project.
 
 Every word list here is fixed BEFORE modelling and is never tuned on results
-(see CLAUDE.md). Words added beyond the seed lists given in the project brief
-live in the *_ADDED lists so the reports can show exactly what was added.
+Words added beyond the seed lists live in the *_ADDED lists so the reports
+can show exactly what was added.
 """
 
 from pathlib import Path
@@ -27,13 +27,9 @@ VOCAB_TAGS_CSV = REPORTS_DIR / "vocab_tags.csv"
 JOB_TYPES_MAPPING_CSV = REPORTS_DIR / "job_types_mapping.csv"
 IT_FILTER_AUDIT_MD = REPORTS_DIR / "it_filter_audit.md"
 COLLECTION_REPORT_MD = REPORTS_DIR / "collection_report.md"
-IT_BASELINE_CSV = REPORTS_DIR / "it_filter_before_review.csv"
-IT_ROUND1_CSV = REPORTS_DIR / "it_filter_after_round1.csv"
 IT_TAG_ONLY_MAIN_MD = REPORTS_DIR / "it_tag_only_main.md"
 LEAKAGE_CHECKS_MD = REPORTS_DIR / "leakage_checks.md"
-IT_TAG_ONLY_REVIEW_MD = REPORTS_DIR / "it_tag_only_review.md"
 LABEL_COOCCURRENCE_MD = REPORTS_DIR / "label_cooccurrence.md"
-IT_REVIEW_MAIN_MD = REPORTS_DIR / "it_filter_review_main.md"
 
 # ---------------------------------------------------------------------------
 # Collection
@@ -53,7 +49,8 @@ MIN_ROWS_GOAL = 1500
 EXPECTED_ROWS_GOAL = 2000
 
 # A job_types string with at least this many postings that falls through to
-# OTHER (no table entry, no keyword) must be reviewed by the user.
+# OTHER (no table entry, no keyword) is flagged in the mapping report and needs
+# a decision before the build continues.
 REVIEW_MIN_COUNT = 5
 
 # ---------------------------------------------------------------------------
@@ -85,8 +82,8 @@ OTHER_SEED = [
 
 # Additions found in reports/vocab_job_types.csv (each one is listed in
 # reports/job_types_mapping.csv with table = "added").
-# Seniority strings decided by the user on 2026-10-10 (they fell through to
-# OTHER with >= 5 postings in snapshot 20261010T040328Z):
+# Seniority strings decided on 2026-10-10 (they fell through to OTHER with
+# >= 5 postings in snapshot 20261010T040328Z):
 #   teamleitung, mid, geschäftsleitung -> EXPERIENCED; traineeship -> ENTRY;
 #   associate -> OTHER (too vague to be a level).
 # Contract/schedule strings and "dual studies" (= duales studium) were added
@@ -106,9 +103,9 @@ OTHER_ADDED: list[str] = [
 # Tag rule: exact match of the normalized tag.
 # "engineering" is deliberately NOT here (it also covers mechanical and
 # materials engineering).
-# The bare tag "it" was removed after the user's review on 2026-10-10 (Fix 1):
-# it also sits on clearly non-IT postings ("Kuvertieroperator",
-# "Absicherungsspezialist - Kredit"); see reports/it_tag_only_review.md.
+# The bare tag "it" is not an IT tag (decided 2026-10-10 after auditing
+# samples): it also sits on clearly non-IT postings ("Kuvertieroperator",
+# "Absicherungsspezialist - Kredit").
 IT_TAGS_SEED = [
     "software development", "data science", "information technology",
     "devops", "computer science", "programming", "web development",
@@ -127,8 +124,8 @@ IT_TAGS_SEED = [
 # industry tags (saas, tech, computer software, internet and software,
 # information technology and services), generic words (development, data,
 # security, support, crm, digitalisierung, webprojekte, sap) and
-# "ai" / "ki" / "künstliche intelligenz". "helpdesk" was added in round 2 at the
-# user's request (Fix C).
+# "ai" / "ki" / "künstliche intelligenz". "helpdesk" was added in the second
+# audit of the filter.
 IT_TAGS_ADDED: list[str] = [
     # functions
     "system and network administration", "sap/erp consulting", "applications administration",
@@ -151,11 +148,11 @@ IT_TAGS_ADDED: list[str] = [
     # cloud / technologies
     "cloud", "cloud engineer", "cloud infrastructure", "postgresql", "terraform", "git", "api",
     "apis", "django", "fastapi", "microsoft azure", "virtualisierung",
-    # round 2 (user: Fix C)
+    # second audit
     "helpdesk",
 ]
 
-# Title rule (round 2, user review 2026-10-10; FROZEN after this round).
+# Title rule (fixed on 2026-10-10 after two audits of samples).
 # Matching, case-insensitive unless stated: each term must start at a word
 # boundary and may be followed by more letters ("developer" matches
 # "Developers", "software" matches "Softwareentwicklung"); a space or hyphen
@@ -170,25 +167,25 @@ IT_TAGS_ADDED: list[str] = [
 #      term (tags ignored);
 #   4. else IT if the title has a ROLE or DOMAIN term, or any IT tag.
 TITLE_ROLE_TERMS = [
-    # from the project brief
+    # seed list
     "developer", "programmer", "programmierer", "devops", "site reliability",
     "data scientist", "data engineer", "data analyst", "ml engineer", "ai engineer",
     "frontend", "front end", "backend", "back end", "full stack", "web developer",
     "app developer", "fachinformatiker", "systemadministrator", "netzwerkadministrator",
     "network engineer", "cloud engineer", "cloud architect", "security engineer",
     "qa engineer", "test automation", "software tester",
-    # added in round 1 (vocabulary review and review fixes)
+    # added in the first audit (vocabulary and sample review)
     "system administrator", "systems administrator", "network administrator",
     "platform engineer", "infrastructure engineer", "analytics engineer", "data architect",
     "solution architect", "solutions architect", "solution architekt", "solutions architekt",
     "enterprise architect", "enterprise architekt", "tech lead", "techlead",
-    # added in round 2 (user: Fix A, Fix C)
+    # added in the second audit
     "software engineer", "software architect", "softwarearchitekt", "machine learning engineer",
     "forward deployed", "qa automation", "chief technology officer",
 ]
 TITLE_ROLE_WHOLE_WORDS = ["sre", "dba", "cto"]
 
-# Fix B: "entwickler" is a ROLE term only as a standalone word ("Entwickler
+# "entwickler" is a ROLE term only as a standalone word ("Entwickler
 # (m/w/d)", "Entwickler:in") or in a compound whose first part is one of these
 # prefixes, glued or joined by a hyphen or space ("Softwareentwickler",
 # "SAP-Entwickler"). Other compounds (Hardwareentwickler, Rezepturentwickler,
@@ -200,7 +197,7 @@ ENTWICKLER_IT_PREFIXES = [
     "embedded", "cloud", "ki", "ai", "bi", "erp", "crm", "plattform", "it",
 ]
 
-# Fix C: AI rule (a ROLE hit). The title contains one of AI_WORDS as a whole
+# AI rule (a ROLE hit). The title contains one of AI_WORDS as a whole
 # word or hyphen-joined prefix ("KI-Architekt") AND one of AI_ROLE_WORDS
 # anywhere, also inside compounds ("Automatisierungsingenieur").
 AI_WORDS = ["ai", "ki", "artificial intelligence", "genai", "llm", "agentic",
@@ -208,11 +205,11 @@ AI_WORDS = ["ai", "ki", "artificial intelligence", "genai", "llm", "agentic",
 AI_ROLE_WORDS = ["engineer", "ingenieur", "architect", "architekt", "developer", "entwickler"]
 
 TITLE_DOMAIN_TERMS = [
-    # from the project brief
+    # seed list
     "software", "machine learning", "android", "cyber", "it-security", "it security",
     "informationssicherheit", "sap developer", "sap consultant", "salesforce developer",
     "sysadmin",
-    # added in round 1
+    # added in the first audit
     "netzwerk engineer", "system engineer", "cloud operations", "cloud platform",
     "cloud native", "kubernetes", "data platform", "database", "erp consultant",
     "founding engineer", "firewall", "linux", "microsoft 365", "azure", "vmware",
@@ -220,11 +217,11 @@ TITLE_DOMAIN_TERMS = [
     "managed services", "systemadministration", "atlassian", "microsoft dynamics",
     "dynamics 365", "infor ln", "threat intelligence", "soc analyst", "soc engineer",
     "security operations center", "penetration test", "pentest", "incident response",
-    # added in round 2 (user: Fix C)
+    # added in the second audit
     "information security", "power bi", "bi analyst", "business intelligence",
 ]
-# Whole words only. "ios" from the brief; sap, edv, m365, isms, erp, oracle from
-# round 1; microsoft from round 2.
+# Whole words only. "ios" from the seed list; sap, edv, m365, isms, erp, oracle
+# from the first audit; microsoft from the second.
 TITLE_DOMAIN_WHOLE_WORDS = ["ios", "sap", "edv", "m365", "isms", "erp", "oracle", "microsoft"]
 # Matched inside compounds too ("Wirtschaftsinformatik", "Medieninformatik").
 TITLE_DOMAIN_INFIX = ["informatik"]
@@ -232,8 +229,8 @@ TITLE_DOMAIN_INFIX = ["informatik"]
 # ("IT-Administrator", "IT Support"); the English word "it" never matches.
 TITLE_IT_UPPER_TOKEN = "IT"
 
-# Title terms given in the project brief (the audit marks every other term as added).
-TITLE_TERMS_FROM_BRIEF = [
+# Seed title terms (the audit marks every other term as added).
+TITLE_TERMS_SEED = [
     "developer", "entwickler", "programmer", "programmierer", "software", "devops",
     "site reliability", "sre", "data scientist", "data engineer", "data analyst",
     "machine learning", "ml engineer", "ai engineer", "frontend", "front end", "backend",
@@ -263,7 +260,7 @@ LEVEL_TAG_EXTRA_WORDS = ["professional", "einstieg", "junior", "senior", "mid"]
 
 # ---------------------------------------------------------------------------
 # Description cue lists for src/features.py. Fixed on 2026-10-10 BEFORE any
-# modelling, copied from the project brief; never tuned on results.
+# modelling; never tuned on results.
 # Matched case-insensitively with word boundaries; each distinct phrase counts once.
 # ---------------------------------------------------------------------------
 ENTRY_CUES = [
