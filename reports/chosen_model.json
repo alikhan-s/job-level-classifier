@@ -1,0 +1,82 @@
+{
+  "family": "DecisionTreeClassifier",
+  "name": "DecisionTree",
+  "hyperparameters": {
+    "ccp_alpha": 0.0,
+    "class_weight": null,
+    "criterion": "gini",
+    "max_depth": 10,
+    "max_features": null,
+    "max_leaf_nodes": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 1,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "random_state": 42,
+    "splitter": "best"
+  },
+  "feature_groups": [
+    "A",
+    "B",
+    "C"
+  ],
+  "features": [
+    "remote",
+    "city",
+    "company",
+    "primary_tag",
+    "n_tags",
+    "post_dow",
+    "post_hour",
+    "title_n_words",
+    "title_junior",
+    "title_senior",
+    "title_manager",
+    "title_assistant",
+    "title_student_word",
+    "title_gender_marker",
+    "desc_n_chars",
+    "desc_n_bullets",
+    "desc_lang_de",
+    "years_mentioned",
+    "years_min",
+    "n_entry_cues",
+    "n_senior_cues",
+    "n_degree_cues"
+  ],
+  "preprocessing": "make_preprocessor('ABC'): log1p+StandardScaler (desc_n_chars), median+StandardScaler (numeric), most_frequent+passthrough (binary), most_frequent+OneHotEncoder(handle_unknown='infrequent_if_exist', min_frequency=10) (categorical)",
+  "selection_rule": "highest mean CV macro-F1, StratifiedKFold(n_splits=5, shuffle=True, random_state=42), training rows only",
+  "cv_metrics": {
+    "accuracy": {
+      "mean": 0.8835,
+      "fold_sd": 0.0087
+    },
+    "balanced_accuracy": {
+      "mean": 0.7102,
+      "fold_sd": 0.0417
+    },
+    "f1_macro": {
+      "mean": 0.7254,
+      "fold_sd": 0.0327
+    },
+    "f1_entry": {
+      "mean": 0.5172,
+      "fold_sd": 0.0621
+    },
+    "f1_experienced": {
+      "mean": 0.9337,
+      "fold_sd": 0.0048
+    },
+    "precision_entry": {
+      "mean": 0.5785,
+      "fold_sd": 0.0422
+    },
+    "recall_entry": {
+      "mean": 0.4737,
+      "fold_sd": 0.0919
+    }
+  },
+  "date": "2026-10-10",
+  "test_rows_used": false
+}
