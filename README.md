@@ -1,13 +1,129 @@
 # arbeitnow-experience
 
-AITU Machine Learning midterm: predicting the experience level (entry-level vs experienced) of non-IT job postings from the Arbeitnow Job Board API. See CLAUDE.md for the fixed decisions.
+AITU Machine Learning midterm: predicting the experience level (entry-level vs experienced) of non-IT job postings from the Arbeitnow Job Board API. The fixed project decisions are in [CLAUDE.md](CLAUDE.md).
 
-Setup: `python -m venv .venv`, then `pip install -r requirements.txt`.
+## Question
 
-## Limitations
+Can the experience level (entry-level vs experienced) of a non-IT vacancy be predicted from its title, company, location, tags, publication date and description?
+
+## Sources and terms
+
+- Endpoint: https://www.arbeitnow.com/api/job-board-api (public, no key). Data from [Arbeitnow](https://www.arbeitnow.com).
+- Terms, as returned by the API (`meta.terms`, stored in the snapshot's manifest.json): "This is a free public API for jobs, please do not abuse. I would appreciate linking back to the site. By using the API, you agree to the terms of service present on Arbeitnow.com"
+- The project is educational and non-commercial; requests send the User-Agent "AITU-ML-course-project (educational, non-commercial)" with 1.5 s between requests.
+- Jobicy (the planned second source) was not used: the main dataset has more than 1500 rows.
+
+## Collection
+
+- Code: [src/collect_arbeitnow.py](src/collect_arbeitnow.py) (`python -m src.collect_arbeitnow`). Each run writes a new folder `data/raw/arbeitnow/<UTC timestamp>/` with every response body byte for byte and a `manifest.json` (URLs, HTTP status, timestamps, sizes, sha256). Raw files are never edited; [src/load_raw.py](src/load_raw.py) verifies every sha256 and merges snapshots by slug (first sighting wins).
+
+| snapshot (UTC) | started | finished | pages | job objects | stop reason |
+|---|---|---|---|---|---|
+| 20261010T040328Z | 2026-10-10T04:03:28Z | 2026-10-10T04:05:53Z | 69 | 7291 | no_next_link |
+
+## Observation unit
+
+One job posting; `id` = the Arbeitnow slug.
+
+## Target definition
+
+- y = 1 for entry-level, y = 0 for experienced, derived ONLY from the posting's `job_types` list by [src/labels.py](src/labels.py). Each job_types string is mapped to ENTRY, EXPERIENCED, STUDENT or OTHER (exact table lookup, then a word-boundary keyword fallback, else OTHER; tables in [src/config.py](src/config.py), every addition listed in [reports/job_types_mapping.csv](reports/job_types_mapping.csv)). A posting is "student" if any string is STUDENT, "conflict" if it has ENTRY and EXPERIENCED strings, else "entry", "experienced" or "none".
+- Main strings: ENTRY = berufseinstieg, entry, traineeship, trainee-programm, trainee; EXPERIENCED = berufserfahren, experienced, professional / experienced, teamleitung, mid, manager, executive, geschäftsleitung, mid-senior, director.
+- Excluded: "none" (no level string), "conflict" (none in this data), and student-type postings (internships, working students, Werkstudent, Praktikum, Ausbildung, apprenticeships, thesis). Non-IT student postings are kept separately in `data/processed/jobs_students_sensitivity.csv` (y = 1) for a sensitivity check only.
+- `job_types` is never a feature in any form.
+- Label noise: the label is the employer's choice. Example: "Junior Flutter Developer (m/w/d) – Bling" is labelled `berufserfahren` (experienced) by the employer.
+
+## Scope rule (non-IT only)
+
+[src/it_filter.py](src/it_filter.py) decides from the title and the tags only (never from job_types or the label); it is frozen after two review rounds ([reports/it_filter_audit.md](reports/it_filter_audit.md)):
+
+- Tags: IT if any tag is an IT tag (software development, it security, sap/erp consulting, python, ...); the bare tag "it" and "engineering" alone are not IT.
+- Title: ROLE terms name an IT job (developer, data engineer, solution architect, cto, ...); DOMAIN terms name an IT topic (software, SAP, ERP, Microsoft, the "IT" token, ...).
+- Exceptions are removed from the title first. With a SALES exception (sales, vertrieb, business development, account executive, account manager) only a ROLE term makes the posting IT; with a DEVELOPMENT exception (produktentwicklung, projektentwicklung, personalentwicklung, ...) a ROLE or DOMAIN term does; in both cases the tags are ignored.
+- "entwickler" counts only standalone or after an IT prefix (Softwareentwickler, SAP-Entwickler, not Hardwareentwickler); an AI rule catches titles such as "KI-Architekt" or "AI Solutions Engineer".
+
+## Features
+
+Built by [src/features.py](src/features.py); definitions also in `data/processed/feature_columns.json`, missing shares in [reports/dataset_report.md](reports/dataset_report.md). Keyword and cue lists are fixed in [src/config.py](src/config.py) before modelling. No TF-IDF or embeddings.
+
+| name | group | type | definition |
+|---|---|---|---|
+| remote | A metadata | numeric | 1 if the posting is marked remote, else 0 |
+| city | A metadata | categorical | location text before the first comma, stripped; Germany / Deutschland / Remote / empty -> "unspecified" |
+| company | A metadata | categorical | company_name, stripped |
+| primary_tag | A metadata | categorical | first tag (normalized) that is not "Remote", does not contain "degree" and is not a level word (src.leakage.is_level_tag); "none" if there is none |
+| n_tags | A metadata | numeric | number of tags, not counting level-word tags |
+| has_degree_tag | A metadata | numeric | 1 if any tag contains "degree", "bachelor" or "master" |
+| post_dow | A metadata | categorical | weekday (Mon..Sun) of created_at in Europe/Berlin time |
+| post_hour | A metadata | numeric | hour 0-23 of created_at in Europe/Berlin time |
+| title_n_words | B title | numeric | number of whitespace-separated words in the title |
+| title_junior | B title | numeric | 1 if the title contains junior \| jr. \| einsteiger \| entry \| graduate \| absolvent \| trainee |
+| title_senior | B title | numeric | 1 if the title contains senior \| sr. \| lead \| head \| leiter \| leitung \| principal \| director \| chief \| vice president \| vp (whole word) |
+| title_manager | B title | numeric | 1 if the title contains manager \| managerin |
+| title_assistant | B title | numeric | 1 if the title contains assistant \| assistenz \| helfer \| aushilfe |
+| title_student_word | B title | numeric | 1 if the title contains werkstudent \| praktik \| intern (whole word) \| ausbildung \| azubi \| student |
+| title_gender_marker | B title | numeric | 1 if the title has a German-style gender marker such as (m/w/d), (w/m/d), (m/f/d), (f/m/x), (all genders) |
+| desc_n_chars | C description | numeric | characters in the cleaned description (the notebook applies log1p) |
+| desc_n_bullets | C description | numeric | number of <li> elements in the description |
+| desc_lang_de | C description | numeric | 1 if the description is German by stopword counts (src.text_utils.detect_language) |
+| years_mentioned | C description | numeric | 1 if the description states a required number of years of experience |
+| years_min | C description | numeric | smallest required number of years of experience found (1-15); NaN if none |
+| n_entry_cues | C description | numeric | number of distinct ENTRY_CUES phrases in the description (src/config.py) |
+| n_senior_cues | C description | numeric | number of distinct SENIOR_CUES phrases in the description (src/config.py) |
+| n_degree_cues | C description | numeric | number of distinct DEGREE_CUES phrases in the description (src/config.py) |
+
+Title keywords are case-insensitive substrings (so German compounds such as "Projektleiter" or "Werkstudentin" count), except the whole words "intern" and "vp". Years of experience: a number 1-15 followed within 3 tokens by year / years / yrs / Jahr / Jahre / Jahren, with "experience" or "Erfahrung" within 60 characters ("3+ years", "3-5 years" -> 3, "mindestens 3 Jahre"); number words (three, drei) are not handled.
+
+## Funnel
+
+| step | rows |
+|---|---|
+| job objects in all pages | 7291 |
+| unique slugs | 6790 |
+| label = entry / experienced / student / conflict / none | 305 / 2461 / 902 / 0 / 3122 |
+| entry + experienced | 2766 |
+| IT (removed) | 986 |
+| non-IT | 1780 |
+| exact duplicates removed (same company + title + location, earliest kept) | 15 |
+| duplicate groups with disagreeing labels dropped (rows) | 4 |
+| **FINAL main rows** | **1761** |
+| entry (y = 1) | 235 (13.3%) |
+| experienced (y = 0) | 1526 (86.7%) |
+| sensitivity set (non-IT students, y = 1) | 755 |
+
+Fixed split ([data/processed/split.csv](data/processed/split.csv), stratified 80/20, random_state=42): train 1408 rows (188 entry), test 353 rows (47 entry).
+
+## Known limitations
 
 - Pagination ran over a live list: the snapshot 20261010T040328Z has 7291 job objects for 6790 unique slugs (the page size changed from 325 to 100 after page 2 and pages overlapped), so a few postings may have been missed. Snapshots from later days are merged by slug.
 - "Hilfstätigkeit / Student" is one combined source category (helper jobs and students), so the student sensitivity set (data/processed/jobs_students_sensitivity.csv) contains both.
 - 165 postings whose job_types are marked both entry and student (internships, working-student jobs, apprenticeships) were treated as student ("student wins"; see reports/label_cooccurrence.md).
 - Some non-IT roles at software companies are excluded as IT because of company-wide tags: 117 entry/experienced postings are IT only because of their tags (reports/it_tag_only_main.md).
 - The IT filter is rule-based (title terms, exceptions and tags in src/config.py) and audited by samples in reports/it_filter_audit.md; it can misclassify individual postings.
+- `created_at` looks like the import time, not the publication date: the 6790 postings have only 2071 distinct timestamps, 5962 of them share their exact second with another posting (up to 43 in one second), and all fall between 2026-10-03 and 2026-10-10. post_dow and post_hour therefore describe the import schedule more than the employer.
+- Only postings open at collection time are included (one collection run, one week of created_at values).
+- German market: Arbeitnow is a German job board (a few postings are in Switzerland, France or the UK) and 82% of the main descriptions are German, so results may not transfer to other markets.
+- The same job can appear twice, posted in German and in English (different titles, so the exact-duplicate rule keeps both).
+- All keyword and cue lists are hand-made (fixed before modelling, never tuned on results); they miss synonyms and can match unrelated words.
+- The label is a single category chosen by the employer and can be wrong (see the Flutter example above).
+- Tags that are level words (reports/leakage_checks.md, CHECK D) are ignored when building tag features to avoid leakage. Tags such as "team leader", "chief executives" or "directors" are not level words under that rule and remain possible values of primary_tag.
+
+## How to reproduce
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate      Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+python -m ipykernel install --user --name arbeitnow-ml
+
+python -m src.collect_arbeitnow        # optional: adds a new raw snapshot (uses the network)
+python -m src.build_dataset            # rebuilds data/processed and reports/ from data/raw
+python -m pytest                       # all tests
+jupyter notebook notebooks/Midterm_Experience_Level.ipynb   # kernel "arbeitnow-ml"; no network
+```
+
+`python -m src.build_dataset` never overwrites `data/processed/split.csv`; if the set of main ids changes (for example after a new snapshot) it stops with an error, and `--resplit` regenerates the split only while no model has been evaluated on the test rows.
+
+## Results
+
+To be filled after the notebook.

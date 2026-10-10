@@ -1,35 +1,37 @@
-"""Steps 2-6: flatten raw snapshots, vocabulary, target mapping, IT filter, funnel.
+"""Build the modelling dataset from data/raw (python -m src.build_dataset).
 
-Run:  python -m src.build_dataset [--accept-review]
+Run:  python -m src.build_dataset [--accept-review] [--resplit]
 
-Stops after the mapping report if a job_types string needs a decision
-(see src/labels.py) unless --accept-review is given.
+Steps: flatten all raw snapshots (src/load_raw.py), vocabulary and target
+mapping reports (stops if a job_types string needs a decision, unless
+--accept-review), labels (src/labels.py), non-IT filter (src/it_filter.py),
+exact-duplicate removal, features (src/features.py), the fixed train/test split
+(data/processed/split.csv, never overwritten without --resplit), checks, and
+the reports in reports/.
 
-Writes data/interim/arbeitnow_flat.csv, the reports in reports/, and
-data/processed/jobs_main.csv (non-IT, entry/experienced, de-duplicated, y)
-and data/processed/jobs_students_sensitivity.csv (non-IT student postings,
-labelled entry_level). No features and no split are made here.
+Writes data/processed/jobs_main.csv (non-IT, entry/experienced, y = 1 for
+entry), data/processed/jobs_students_sensitivity.csv (non-IT students, y = 1),
+data/processed/feature_columns.json and data/processed/split.csv.
 """
 
 import argparse
 import json
 import sys
+from pathlib import Path
 
 import pandas as pd
 
 from src import config
+from src.features import build_features, read_feature_columns, write_feature_columns
 from src.it_filter import write_audit
 from src.labels import label_posting, print_mapping_summary, write_mapping_report
 from src.leakage import write_leakage_report
 from src.review_reports import write_review_reports
 from src.load_raw import load_arbeitnow, read_manifest, save_flat, snapshot_dirs, \
     write_vocab_reports
-from src.text_utils import normalize
+from src.text_utils import html_to_text, normalize
 
 LABELS = ["entry", "experienced", "student", "conflict", "none"]
-OUT_COLUMNS = ["id", "source", "slug", "title", "company_name", "location", "remote", "tags",
-               "created_at", "created_at_utc", "url", "description_html",
-               "first_seen_snapshot", "n_snapshots_seen", "collected_at_utc", "label", "y"]
 
 
 def snapshot_summary() -> list[dict]:
@@ -73,7 +75,7 @@ def dedupe(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         "conflict_groups": int(work.loc[conflict, "_key"].nunique()),
         "conflict_rows": int(conflict.sum()),
     }
-    return kept.drop(columns="_key").sort_values("created_at", ignore_index=True), stats
+    return kept.drop(columns="_key").sort_values(["created_at", "id"], ignore_index=True), stats
 
 
 def pct(a: int, b: int) -> str:
@@ -155,17 +157,152 @@ def funnel_report(snaps: list[dict], n_objects: int, labelled: pd.DataFrame,
     return "\n".join(L) + "\n"
 
 
-def to_output(df: pd.DataFrame, y_value=None) -> pd.DataFrame:
-    out = df.copy()
+# ---------------------------------------------------------------------------
+# Modelling dataset: features, outputs, fixed split, checks, dataset report
+# ---------------------------------------------------------------------------
+class SplitMismatchError(RuntimeError):
+    """split.csv exists but the set of main ids has changed."""
+
+
+def make_or_check_split(ids, y, path, *, resplit: bool = False) -> pd.DataFrame:
+    """Return the fixed train/test split (columns id, split).
+
+    Creates it with train_test_split(test_size=0.20, stratify=y, random_state=42)
+    if `path` does not exist. An existing file is never overwritten unless
+    `resplit` is True; if its ids differ from `ids`, SplitMismatchError is raised.
+    Ids are sorted before splitting so the result does not depend on row order.
+    """
+    from sklearn.model_selection import train_test_split
+
+    order = pd.DataFrame({"id": list(ids), "y": list(y)}).sort_values("id", ignore_index=True)
+    path = Path(path)
+    if path.exists() and not resplit:
+        split = pd.read_csv(path, encoding="utf-8")
+        old, new = set(split["id"]), set(order["id"])
+        if old != new:
+            raise SplitMismatchError(
+                f"{path} exists but the main ids have changed: {len(new - old)} new ids, "
+                f"{len(old - new)} ids no longer present. The split is never regenerated "
+                "silently. If no model has been evaluated on the test rows yet, re-run with "
+                "--resplit; otherwise keep the old data.")
+        return split
+    if path.exists():
+        print("!" * 78)
+        print(f"!!! WARNING: --resplit given: OVERWRITING {path}")
+        print("!!! Only allowed while no model has been evaluated on the test rows.")
+        print("!" * 78)
+    _, test_ids = train_test_split(order["id"], test_size=config.TEST_SIZE,
+                                   stratify=order["y"], random_state=config.RANDOM_STATE)
+    test = set(test_ids)
+    split = pd.DataFrame({"id": order["id"],
+                          "split": ["test" if i in test else "train" for i in order["id"]]})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    split.to_csv(path, index=False, encoding="utf-8")
+    return split
+
+
+def output_table(rows: pd.DataFrame, feats: pd.DataFrame, y_value=None) -> pd.DataFrame:
+    """Output columns: id, source, title, company_name, location, tags,
+    created_at_utc, url, description_text, label, y, then the features."""
+    assert list(feats.index) == list(rows["id"]), "feature rows not aligned with ids"
+    out = pd.DataFrame({
+        "id": rows["id"].to_numpy(),
+        "source": rows["source"].to_numpy(),
+        "title": rows["title"].to_numpy(),
+        "company_name": rows["company_name"].to_numpy(),
+        "location": rows["location"].to_numpy(),
+        "tags": rows["tags"].map(lambda v: json.dumps(list(v), ensure_ascii=False)).to_numpy(),
+        "created_at_utc": rows["created_at_utc"].to_numpy(),
+        "url": rows["url"].to_numpy(),
+        "description_text": rows["description_text"].to_numpy(),
+        "label": rows["label"].to_numpy(),
+    })
     out["y"] = (out["label"] == "entry").astype(int) if y_value is None else y_value
-    out["tags"] = out["tags"].map(lambda v: json.dumps(v, ensure_ascii=False))
-    return out[OUT_COLUMNS]
+    return pd.concat([out, feats.reset_index(drop=True)], axis=1)
+
+
+def validate(main: pd.DataFrame, students: pd.DataFrame, split: pd.DataFrame,
+             feature_cols: list[str]) -> dict:
+    """All dataset checks; returns the train/test sizes."""
+    assert main["id"].is_unique and students["id"].is_unique, "ids not unique"
+    assert set(main["y"].unique()) <= {0, 1} and set(students["y"].unique()) <= {0, 1}, \
+        "y must be 0/1"
+    assert not set(main["id"]) & set(students["id"]), "main and sensitivity ids overlap"
+    counts = split["id"].value_counts()
+    assert set(split["id"]) == set(main["id"]) and (counts == 1).all(), \
+        "every main id must appear in split.csv exactly once"
+    n = len(main)
+    n_test = int((split["split"] == "test").sum())
+    assert abs(n_test - config.TEST_SIZE * n) <= 1, f"test share off: {n_test} of {n}"
+    m = main.merge(split, on="id")
+    share = main["y"].mean()
+    for part in ("train", "test"):
+        s = m.loc[m["split"] == part, "y"].mean()
+        assert abs(s - share) <= 0.01, f"class share in {part} {s:.3f} vs {share:.3f}"
+    for table in (main, students):
+        assert list(table.columns[-len(feature_cols):]) == feature_cols, \
+            "feature columns differ from feature_columns.json"
+    constant = [c for c in feature_cols if main[c].nunique(dropna=True) <= 1]
+    assert not constant, f"constant features: {constant}"
+    return {"n": n, "n_test": n_test, "n_train": n - n_test}
+
+
+def funnel_rows(n_objects: int, labelled: pd.DataFrame, main: pd.DataFrame,
+                students: pd.DataFrame, dd: dict) -> list[tuple]:
+    counts = labelled["label"].value_counts().reindex(LABELS, fill_value=0)
+    lvl = labelled[labelled["label"].isin(["entry", "experienced"])]
+    n_it = int(lvl["is_it"].sum())
+    e = int((main["label"] == "entry").sum())
+    rows = [("job objects in all pages", n_objects), ("unique slugs", len(labelled))]
+    rows += [(f"label = {lab}", int(counts[lab])) for lab in LABELS]
+    rows += [("entry + experienced", len(lvl)), ("IT (removed)", n_it),
+             ("non-IT", len(lvl) - n_it),
+             ("exact duplicates removed", dd["dup_rows_removed"]),
+             ("duplicate groups with disagreeing labels dropped (rows)", dd["conflict_rows"]),
+             ("**FINAL main rows**", len(main)),
+             ("entry (y = 1)", f"{e} ({pct(e, len(main))})"),
+             ("experienced (y = 0)", f"{len(main) - e} ({pct(len(main) - e, len(main))})"),
+             ("sensitivity set (non-IT students, y = 1)", len(students))]
+    return rows
+
+
+def dataset_report(funnel: list[tuple], main: pd.DataFrame, students: pd.DataFrame,
+                   split: pd.DataFrame, specs: list[dict]) -> str:
+    m = main.merge(split, on="id")
+    L = ["# Dataset report\n",
+         "Generated by `python -m src.build_dataset`. Per-class feature statistics are NOT "
+         "shown here: they are computed in the notebook on training rows only.\n",
+         "## Funnel\n", "| step | rows |", "|---|---|"]
+    L += [f"| {step} | {n} |" for step, n in funnel]
+    L += ["", "## Classes\n",
+          "| part | rows | entry (y = 1) | experienced (y = 0) | entry share |",
+          "|---|---|---|---|---|"]
+    for name, part in [("full", m), ("train", m[m["split"] == "train"]),
+                       ("test", m[m["split"] == "test"])]:
+        e = int((part["y"] == 1).sum())
+        L.append(f"| {name} | {len(part)} | {e} | {len(part) - e} | {pct(e, len(part))} |")
+    L += ["", f"Split: data/processed/split.csv, stratified, test_size={config.TEST_SIZE}, "
+          f"random_state={config.RANDOM_STATE}. Sensitivity set (students, y = 1): "
+          f"{len(students)} rows, not in the split.\n",
+          "## Features\n",
+          "% missing = share of NaN values over ALL main rows (train + test), and over the "
+          "sensitivity rows. Categorical placeholders (\"unspecified\", \"none\") are values, "
+          "not missing.\n",
+          "| name | group | type | definition | % missing (main) | % missing (sensitivity) |",
+          "|---|---|---|---|---|---|"]
+    for s in specs:
+        c = s["name"]
+        L.append(f"| {c} | {s['group']} | {s['type']} | {s['definition']} | "
+                 f"{main[c].isna().mean():.1%} | {students[c].isna().mean():.1%} |")
+    return "\n".join(L) + "\n"
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Steps 2-6 of the data pipeline")
+    ap = argparse.ArgumentParser(description="Build the modelling dataset from data/raw")
     ap.add_argument("--accept-review", action="store_true",
                     help="continue although job_types strings are flagged for review")
+    ap.add_argument("--resplit", action="store_true",
+                    help="overwrite data/processed/split.csv (only before any test evaluation)")
     args = ap.parse_args(argv)
 
     if not snapshot_dirs(config.RAW_ARBEITNOW_DIR):
@@ -173,16 +310,14 @@ def main(argv=None) -> int:
               "Run `python -m src.collect_arbeitnow` first. Nothing written.")
         return 1
 
-    print("== Step 2: flatten raw snapshots")
+    print("== Flatten raw snapshots")
     flat = load_arbeitnow(config.RAW_ARBEITNOW_DIR)
     save_flat(flat)
     snaps = snapshot_summary()
     n_objects = sum(s["job_objects"] for s in snaps)
-
-    print("== Step 3: vocabulary reports")
     write_vocab_reports(flat)
 
-    print("== Step 4: target mapping")
+    print("== Target mapping")
     table = write_mapping_report(flat)
     print_mapping_summary(table)
     if table["needs_review"].any() and not args.accept_review:
@@ -190,18 +325,35 @@ def main(argv=None) -> int:
               "then re-run, or pass --accept-review.")
         return 2
 
-    print("== Step 5: IT filter audit")
+    print("== IT filter and duplicates")
     filtered = write_audit(flat)
     filtered["label"] = [label_posting(j) for j in filtered["job_types"]]
-
-    print("== Step 6: funnel")
     non_it = filtered[~filtered["is_it"]]
     main_rows, dd = dedupe(non_it[non_it["label"].isin(["entry", "experienced"])])
     students, _ = dedupe(non_it[non_it["label"] == "student"])
 
+    print("== Features")
+    include_source = flat["source"].nunique() > 1
+    for part in (main_rows, students):
+        part["description_text"] = part["description_html"].map(html_to_text)
+    main_out = output_table(main_rows, build_features(main_rows, include_source))
+    students_out = output_table(students, build_features(students, include_source), y_value=1)
+
+    print("== Split")
+    try:
+        split = make_or_check_split(main_out["id"], main_out["y"], config.SPLIT_CSV,
+                                    resplit=args.resplit)
+    except SplitMismatchError as exc:
+        print(f"ERROR: {exc}")
+        return 3
+
+    specs = write_feature_columns(config.FEATURE_COLUMNS_JSON, include_source)
+    feature_cols = [s["name"] for s in read_feature_columns(config.FEATURE_COLUMNS_JSON)]
+    numbers = validate(main_out, students_out, split, feature_cols)
+
     config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    to_output(main_rows).to_csv(config.MAIN_CSV, index=False, encoding="utf-8")
-    to_output(students, y_value=1).to_csv(config.STUDENTS_CSV, index=False, encoding="utf-8")
+    main_out.to_csv(config.MAIN_CSV, index=False, encoding="utf-8")
+    students_out.to_csv(config.STUDENTS_CSV, index=False, encoding="utf-8")
 
     report = funnel_report(snaps, n_objects, filtered, main_rows, students, dd)
     config.COLLECTION_REPORT_MD.write_text(report, encoding="utf-8")
@@ -209,7 +361,11 @@ def main(argv=None) -> int:
     leak = write_leakage_report(main_rows, flat)
     if leak["stop"]:
         print("*** Leakage stop condition met: see reports/leakage_checks.md")
-    print(report)
+    ds = dataset_report(funnel_rows(n_objects, filtered, main_rows, students, dd),
+                        main_out, students_out, split, specs)
+    config.DATASET_REPORT_MD.write_text(ds, encoding="utf-8")
+    print(f"Train {numbers['n_train']} / test {numbers['n_test']} rows")
+    print(ds)
     return 0
 
 

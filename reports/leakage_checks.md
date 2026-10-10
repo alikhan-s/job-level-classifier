@@ -50,13 +50,13 @@ Not counted as level words: tags that src/labels.py reaches only through its key
 | senior marketing manager | EXPERIENCED | 2 | 0 | 2 |
 | lead generation | EXPERIENCED | 2 | 0 | 2 |
 | pr-trainee | ENTRY | 1 | 1 | 0 |
-| programme management | EXPERIENCED | 1 | 0 | 1 |
 | strategic management | EXPERIENCED | 1 | 0 | 1 |
+| programme management | EXPERIENCED | 1 | 0 | 1 |
 | senior legal counsel | EXPERIENCED | 1 | 0 | 1 |
 | content management | EXPERIENCED | 1 | 0 | 1 |
+| content manager | EXPERIENCED | 1 | 0 | 1 |
 | marketplace manager | EXPERIENCED | 1 | 0 | 1 |
 | e-commerce-manager | EXPERIENCED | 1 | 0 | 1 |
-| content manager | EXPERIENCED | 1 | 0 | 1 |
 | customer relationship management | EXPERIENCED | 1 | 0 | 1 |
 | senior crm manager:in | EXPERIENCED | 1 | 0 | 1 |
 | client service director | EXPERIENCED | 1 | 0 | 1 |
@@ -66,22 +66,22 @@ Not counted as level words: tags that src/labels.py reaches only through its key
 | applicant management | EXPERIENCED | 1 | 0 | 1 |
 | tax management | EXPERIENCED | 1 | 0 | 1 |
 | stakeholder-management | EXPERIENCED | 1 | 0 | 1 |
-| ai strategy lead | EXPERIENCED | 1 | 0 | 1 |
 | director of ai & data | EXPERIENCED | 1 | 0 | 1 |
-| senior marketing generalist | EXPERIENCED | 1 | 0 | 1 |
-| growth marketing manager | EXPERIENCED | 1 | 0 | 1 |
-| marketing lead | EXPERIENCED | 1 | 0 | 1 |
-| performance marketing manager | EXPERIENCED | 1 | 0 | 1 |
-| brand manager | EXPERIENCED | 1 | 0 | 1 |
+| ai strategy lead | EXPERIENCED | 1 | 0 | 1 |
 | lead generation manager | EXPERIENCED | 1 | 0 | 1 |
+| performance marketing manager | EXPERIENCED | 1 | 0 | 1 |
+| marketing lead | EXPERIENCED | 1 | 0 | 1 |
+| senior marketing generalist | EXPERIENCED | 1 | 0 | 1 |
 | marketing manager b2b | EXPERIENCED | 1 | 0 | 1 |
-| executive copywriting | EXPERIENCED | 1 | 0 | 1 |
+| brand manager | EXPERIENCED | 1 | 0 | 1 |
+| growth marketing manager | EXPERIENCED | 1 | 0 | 1 |
 | executive communications | EXPERIENCED | 1 | 0 | 1 |
+| executive copywriting | EXPERIENCED | 1 | 0 | 1 |
 | senior / berlin | EXPERIENCED | 1 | 0 | 1 |
 | senior asset managerin | EXPERIENCED | 1 | 0 | 1 |
+| senior asset manager | EXPERIENCED | 1 | 0 | 1 |
 | asset manager | EXPERIENCED | 1 | 0 | 1 |
 | asset manager köln | EXPERIENCED | 1 | 0 | 1 |
-| senior asset manager | EXPERIENCED | 1 | 0 | 1 |
 | düsseldorf senior bauleiter | EXPERIENCED | 1 | 0 | 1 |
 | organic growth manager | EXPERIENCED | 1 | 1 | 0 |
 | campaign management | EXPERIENCED | 1 | 1 | 0 |
@@ -91,24 +91,24 @@ Not counted as level words: tags that src/labels.py reaches only through its key
 | lead account manager | EXPERIENCED | 1 | 0 | 1 |
 | senior account manager | EXPERIENCED | 1 | 0 | 1 |
 | content services management | EXPERIENCED | 1 | 0 | 1 |
-| content marketing manager:in | EXPERIENCED | 1 | 1 | 0 |
-| content & campaign manager | EXPERIENCED | 1 | 1 | 0 |
-| communications manager ngo berlin teilzeit | EXPERIENCED | 1 | 1 | 0 |
-| online communications manager | EXPERIENCED | 1 | 1 | 0 |
-| communications manager ngo | EXPERIENCED | 1 | 1 | 0 |
-| communications manager teilzeit berlin | EXPERIENCED | 1 | 1 | 0 |
+| digital communications manager | EXPERIENCED | 1 | 1 | 0 |
+| campaign manager:in | EXPERIENCED | 1 | 1 | 0 |
 | campaign manager politische bildung | EXPERIENCED | 1 | 1 | 0 |
 | communications & content manager | EXPERIENCED | 1 | 1 | 0 |
-| campaign manager:in | EXPERIENCED | 1 | 1 | 0 |
-| content manager ngo berlin | EXPERIENCED | 1 | 1 | 0 |
 | content manager:in | EXPERIENCED | 1 | 1 | 0 |
-| digital communications manager | EXPERIENCED | 1 | 1 | 0 |
+| content marketing manager:in | EXPERIENCED | 1 | 1 | 0 |
+| online communications manager | EXPERIENCED | 1 | 1 | 0 |
+| communications manager ngo berlin teilzeit | EXPERIENCED | 1 | 1 | 0 |
+| content manager ngo berlin | EXPERIENCED | 1 | 1 | 0 |
+| content & campaign manager | EXPERIENCED | 1 | 1 | 0 |
+| communications manager teilzeit berlin | EXPERIENCED | 1 | 1 | 0 |
+| communications manager ngo | EXPERIENCED | 1 | 1 | 0 |
 | lead management | EXPERIENCED | 1 | 0 | 1 |
-| executive education | EXPERIENCED | 1 | 0 | 1 |
+| higher education management | EXPERIENCED | 1 | 0 | 1 |
 | program management | EXPERIENCED | 1 | 0 | 1 |
 | executive mba | EXPERIENCED | 1 | 0 | 1 |
 | senior management | EXPERIENCED | 1 | 0 | 1 |
-| higher education management | EXPERIENCED | 1 | 0 | 1 |
+| executive education | EXPERIENCED | 1 | 0 | 1 |
 | program director | EXPERIENCED | 1 | 0 | 1 |
 | construction management | EXPERIENCED | 1 | 0 | 1 |
 | product line management | EXPERIENCED | 1 | 1 | 0 |
@@ -117,20 +117,20 @@ Not counted as level words: tags that src/labels.py reaches only through its key
 | marketing management | EXPERIENCED | 1 | 0 | 1 |
 | senior account executive | EXPERIENCED | 1 | 0 | 1 |
 | key account manager | EXPERIENCED | 1 | 0 | 1 |
-| air & sea sales manager | EXPERIENCED | 1 | 0 | 1 |
-| sales manager seefracht | EXPERIENCED | 1 | 0 | 1 |
 | sales manager luftfracht | EXPERIENCED | 1 | 0 | 1 |
+| air & sea sales manager | EXPERIENCED | 1 | 0 | 1 |
 | business development manager logistik | EXPERIENCED | 1 | 0 | 1 |
+| sales manager seefracht | EXPERIENCED | 1 | 0 | 1 |
 | country manager italy | EXPERIENCED | 1 | 0 | 1 |
-| country manager poland | EXPERIENCED | 1 | 0 | 1 |
 | business development manager | EXPERIENCED | 1 | 0 | 1 |
+| country manager poland | EXPERIENCED | 1 | 0 | 1 |
 | merchant acquisition manager | EXPERIENCED | 1 | 0 | 1 |
 | country manager uk | EXPERIENCED | 1 | 0 | 1 |
 | claims executive | EXPERIENCED | 1 | 0 | 1 |
-| digital pr manager | EXPERIENCED | 1 | 0 | 1 |
 | campaign manager content | EXPERIENCED | 1 | 0 | 1 |
-| performance content manager | EXPERIENCED | 1 | 0 | 1 |
+| digital pr manager | EXPERIENCED | 1 | 0 | 1 |
 | seo content manager | EXPERIENCED | 1 | 0 | 1 |
+| performance content manager | EXPERIENCED | 1 | 0 | 1 |
 | content marketing manager | EXPERIENCED | 1 | 0 | 1 |
 
 ## CHECK E (1): job_types level strings echoed in the description
