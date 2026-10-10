@@ -20,6 +20,7 @@ import pandas as pd
 from src import config
 from src.it_filter import write_audit
 from src.labels import label_posting, print_mapping_summary, write_mapping_report
+from src.review_reports import write_review_reports
 from src.load_raw import load_arbeitnow, read_manifest, save_flat, snapshot_dirs, \
     write_vocab_reports
 from src.text_utils import normalize
@@ -203,6 +204,7 @@ def main(argv=None) -> int:
 
     report = funnel_report(snaps, n_objects, filtered, main_rows, students, dd)
     config.COLLECTION_REPORT_MD.write_text(report, encoding="utf-8")
+    write_review_reports(flat, main_rows)
     print(report)
     return 0
 

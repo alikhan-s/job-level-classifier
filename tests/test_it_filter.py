@@ -38,11 +38,16 @@ def test_it_titles(title):
 @pytest.mark.parametrize("title", [
     "Edit Manager", "Italienisch Lehrer", "Mechanical Engineer", "Produktentwickler (m/w/d)",
     "Product Developer Textiles", "Referent Personalentwicklung",
-    "Vertriebsmitarbeiter Software (m/w/d)", "Business Developer", "Geschäftsentwicklung Leiter",
+    "Vertriebsmitarbeiter (m/w/d)", "Business Developer", "Geschäftsentwicklung Leiter",
     "Organisationsentwicklung Berater", "Biosensor Engineer", "Kassierer",
 ])
 def test_non_it_titles(title):
     assert is_it(title, ["Engineering"])[0] is False
+
+
+def test_exception_with_it_term_in_rest_is_it():
+    # Fix 2 (b): the IT term outside the exception word decides
+    assert is_it("Vertriebsmitarbeiter Software (m/w/d)", ["Engineering"])[0] is True
 
 
 def test_engineering_tag_alone_is_not_it():
@@ -69,7 +74,41 @@ def test_audit_on_empty_table():
     ("Solution Architect (m/w/d)", True),
     ("Sapporo Restaurant Koch", False),
     ("Product Engineer - Steel", False),
-    ("SAP Sales Executive", False),  # sales exception wins
+    # Fix 2: "sales" is removed, "SAP" remains -> IT by title
+    ("SAP Sales Executive", True),
+    ("Sales Executive", False),
 ])
 def test_added_title_terms(title, expected):
     assert is_it(title, [])[0] is expected
+
+
+# Fix 2 (review 2026-10-10): sales / business-development titles without an IT
+# term in the rest of the title are NON-IT regardless of their tags.
+@pytest.mark.parametrize("title, tags, expected", [
+    ("Sales Manager/Assistant KI-Hardware (HPC Server/Cloud, Künstliche Intelligenz)",
+     ["Software Development"], False),
+    ("Partner Business Development & Sales Manager (m/w/d)", ["Software Development"], False),
+    ("Business Developer (m/w/d)", ["Software Development"], False),
+    ("Software Developer Vertriebssysteme (m/w/d)", [], True),
+    ("Salesforce Developer", [], True),
+])
+def test_exception_phrases_removed_before_title_terms(title, tags, expected):
+    assert is_it(title, tags)[0] is expected
+
+
+# Fix 3: security roles.
+def test_threat_intelligence_is_it():
+    assert is_it("Senior Threat Intelligence Consultant (m/w/d)", [])[0] is True
+
+
+# Fix 1: the bare tag "it" is no longer an IT signal; specific it-* tags are.
+@pytest.mark.parametrize("title, tags, expected", [
+    ("Kuvertieroperator (w/m/d)", ["IT"], False),
+    ("Absicherungsspezialist - Kredit im Homeoffice (w/m/d)", ["Remote", "IT"], False),
+    ("Buchhalter (m/w/d)", ["IT-Security"], True),
+    ("It-Administrator / Edv-Techniker (M/W/D)", ["IT"], True),
+    ("Team Lead Managed Services (m/w/d)", ["IT"], True),
+    ("Linux Administrator (m/w/d)", ["IT"], True),
+])
+def test_bare_it_tag_removed(title, tags, expected):
+    assert is_it(title, tags)[0] is expected
