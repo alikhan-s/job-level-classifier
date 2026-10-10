@@ -60,3 +60,16 @@ def test_audit_on_empty_table():
     from src.it_filter import apply_filter, audit_markdown
     empty = pd.DataFrame({"title": pd.Series([], dtype=object), "tags": pd.Series([], dtype=object)})
     assert "n = 0" in audit_markdown(apply_filter(empty))
+
+
+@pytest.mark.parametrize("title, expected", [
+    ("SAP FI/CO Consultant (m/w/d)", True),
+    ("System Administrator (m/w/d)", True),
+    ("Senior Kubernetes Platform Engineer (m/f/d)", True),
+    ("Solution Architect (m/w/d)", True),
+    ("Sapporo Restaurant Koch", False),
+    ("Product Engineer - Steel", False),
+    ("SAP Sales Executive", False),  # sales exception wins
+])
+def test_added_title_terms(title, expected):
+    assert is_it(title, [])[0] is expected

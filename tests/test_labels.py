@@ -61,3 +61,16 @@ def test_mapping_flags_frequent_unknown_strings_first():
     assert top["rule"] == "other" and bool(top["needs_review"])
     assert not table.set_index("normalized").loc["rare thing", "needs_review"]
     assert not table.set_index("normalized").loc["full time", "needs_review"]
+
+
+@pytest.mark.parametrize("job_types, expected", [
+    (["Teamleitung", "Unbefristeter arbeitsvertrag"], "experienced"),
+    (["Mid", "Fulltime permanent"], "experienced"),
+    (["Geschäftsleitung"], "experienced"),
+    (["Traineeship", "Trainee-Programm"], "entry"),
+    (["Associate", "Full Time"], "none"),
+    (["Dual studies", "Berufseinstieg"], "student"),
+    (["Freiberufler / Selbstständiger", "Freelance"], "none"),
+])
+def test_user_decided_strings(job_types, expected):
+    assert label_posting(job_types) == expected

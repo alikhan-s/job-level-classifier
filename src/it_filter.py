@@ -22,7 +22,8 @@ def _alternation(patterns: list[str]) -> re.Pattern | None:
 
 _TITLE_IT_RX = _alternation(
     [phrase_pattern(t) for t in config.TITLE_IT_TERMS_SEED + config.TITLE_IT_TERMS_ADDED]
-    + [phrase_pattern(t, right=True) for t in config.TITLE_IT_WHOLE_WORDS_SEED]
+    + [phrase_pattern(t, right=True)
+       for t in config.TITLE_IT_WHOLE_WORDS_SEED + config.TITLE_IT_WHOLE_WORDS_ADDED]
     + [phrase_pattern(t, left=False) for t in config.TITLE_IT_INFIX_SEED]
 )
 # Case-sensitive "IT": not glued to other letters on either side, so
@@ -133,13 +134,15 @@ def audit_markdown(filtered: pd.DataFrame) -> str:
         "## Words added beyond the seed lists\n",
         f"- IT tags added: {config.IT_TAGS_ADDED or 'none'}\n",
         f"- Title IT terms added: {config.TITLE_IT_TERMS_ADDED or 'none'}\n",
+        f"- Title IT whole words added: {config.TITLE_IT_WHOLE_WORDS_ADDED or 'none'}\n",
         f"- Title exceptions added: {config.TITLE_NON_IT_EXCEPTIONS_ADDED or 'none'}\n",
         "\n## Matching notes\n",
         "- Tags: exact match of the normalized tag; \"engineering\" alone is not IT.\n",
         "- Title terms: case-insensitive, must start at a word boundary and may continue "
         "(\"software\" matches \"Softwareentwicklung\"); a space or hyphen inside a term "
         "matches spaces, hyphens or nothing (\"full stack\" = \"Full-Stack\" = \"Fullstack\").\n",
-        f"- Whole-word only: {config.TITLE_IT_WHOLE_WORDS_SEED}. Matched inside German "
+        f"- Whole-word only: {config.TITLE_IT_WHOLE_WORDS_SEED + config.TITLE_IT_WHOLE_WORDS_ADDED}. "
+        "Matched inside German "
         f"compounds too: {config.TITLE_IT_INFIX_SEED} (\"Anwendungsentwickler\").\n",
         "- \"IT\" is case-sensitive and must not touch other letters "
         "(\"IT-Administrator\", \"IT Support\").\n",
