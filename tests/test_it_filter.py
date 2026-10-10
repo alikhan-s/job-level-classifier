@@ -45,9 +45,10 @@ def test_non_it_titles(title):
     assert is_it(title, ["Engineering"])[0] is False
 
 
-def test_exception_with_it_term_in_rest_is_it():
-    # Fix 2 (b): the IT term outside the exception word decides
-    assert is_it("Vertriebsmitarbeiter Software (m/w/d)", ["Engineering"])[0] is True
+def test_sales_exception_needs_role_term():
+    # Round 2, Fix A: after removing a SALES phrase only a ROLE term makes it IT
+    assert is_it("Vertriebsmitarbeiter Software (m/w/d)", ["Engineering"])[0] is False
+    assert is_it("Vertriebsmitarbeiter Softwareentwickler (m/w/d)", [])[0] is True
 
 
 def test_engineering_tag_alone_is_not_it():
@@ -74,8 +75,8 @@ def test_audit_on_empty_table():
     ("Solution Architect (m/w/d)", True),
     ("Sapporo Restaurant Koch", False),
     ("Product Engineer - Steel", False),
-    # Fix 2: "sales" is removed, "SAP" remains -> IT by title
-    ("SAP Sales Executive", True),
+    # Round 2, Fix A: "sales" is removed, only the DOMAIN term "SAP" remains -> non-IT
+    ("SAP Sales Executive", False),
     ("Sales Executive", False),
 ])
 def test_added_title_terms(title, expected):
@@ -112,3 +113,63 @@ def test_threat_intelligence_is_it():
 ])
 def test_bare_it_tag_removed(title, tags, expected):
     assert is_it(title, tags)[0] is expected
+
+
+# ---------------------------------------------------------------------------
+# Review round 2 (2026-10-10)
+# ---------------------------------------------------------------------------
+# Fix A: SALES exceptions need a ROLE term in the rest; DEVELOPMENT exceptions
+# need a ROLE or DOMAIN term; tags are ignored in both cases.
+@pytest.mark.parametrize("title, tags, expected", [
+    ("(Senior) Account Executive - Software Sales (d/f/m)", [], False),
+    ("Software Sales Consultant (m/w/d)", [], False),
+    ("IT Sales / Account Manager Server & Storage (w/m/d)", [], False),
+    ("Business Developer:in Defence (Naval & Cybersecurity) (m/w/d)", [], False),
+    ("Senior Business Development Manager (Project Developers)", [], False),
+    ("Projektentwickler Immobilien (m/w/d)", ["Software Development"], False),
+    ("Chief Technology Officer - Customer-Centric Business Development Focus", [], True),
+    ("Software Developer Vertriebssysteme (m/w/d)", [], True),
+    ("Full Stack Product Developer (m/w/d)", [], True),
+    ("Key Account Manager Software (m/w/d)", ["Software Development"], False),
+    ("Produktentwickler Software (m/w/d)", [], True),  # development exception + DOMAIN
+])
+def test_round2_exceptions(title, tags, expected):
+    assert is_it(title, tags)[0] is expected
+
+
+# Fix B: "entwickler" only standalone or after an IT prefix.
+@pytest.mark.parametrize("title, expected", [
+    ("Softwareentwickler (m/w/d)", True),
+    ("Anwendungsentwickler (m/w/d)", True),
+    ("Hardwareentwickler Elektronik (m/w/d)", False),
+    ("Rezepturentwickler Kosmetik (m/w/d)", False),
+    ("Entwickler (m/w/d)", True),
+    ("SAP-Entwickler ABAP (m/w/d)", True),
+    ("Verpackungsentwickler (m/w/d)", False),
+    ("Wirtschaftsinformatiker (m/w/d)", True),
+])
+def test_round2_entwickler(title, expected):
+    assert is_it(title, [])[0] is expected
+
+
+# Fix C: AI rule and new ROLE / DOMAIN terms.
+@pytest.mark.parametrize("title, expected", [
+    ("AI & Automation Engineer (m/w/d)", True),
+    ("KI-Architekt:in (m/w/d)", True),
+    ("KI-Automatisierungsingenieur (m/w/d)", True),
+    ("Senior Forward Deployed Engineer - NA", True),
+    ("QA Automation Engineer", True),
+    ("Information Security Officer (f/m/d)", True),
+    ("Data & BI Analyst Microsoft Fabric & Power BI", True),
+    ("Chief Technology Officer (all identities)", True),
+    ("AI Creative Strategist (m/w/d)", False),
+    ("Legal AI Counsel (Berlin or Leipzig)", False),
+    ("KI-Compliance-Manager:in (m/w/d)", False),
+    ("Senior OT / SCADA & Automation Engineer (80–100%)", False),
+])
+def test_round2_ai_and_new_terms(title, expected):
+    assert is_it(title, [])[0] is expected
+
+
+def test_helpdesk_tag_is_it():
+    assert is_it("Mitarbeiter (m/w/d)", ["Helpdesk"])[0] is True

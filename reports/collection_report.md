@@ -52,17 +52,17 @@ Endpoint: https://www.arbeitnow.com/api/job-board-api
 | &nbsp;&nbsp;label = conflict | 0 |
 | &nbsp;&nbsp;label = none | 3122 |
 | entry + experienced | 2766 |
-| &nbsp;&nbsp;IT (removed) | 961 |
-| &nbsp;&nbsp;non-IT | 1805 |
+| &nbsp;&nbsp;IT (removed) | 986 |
+| &nbsp;&nbsp;non-IT | 1780 |
 | &nbsp;&nbsp;exact duplicates removed (rows beyond the earliest in 15 groups) | 15 |
 | &nbsp;&nbsp;duplicate groups with disagreeing labels dropped (2 groups) | 4 |
-| **FINAL main rows** | **1786** |
-| &nbsp;&nbsp;entry (y = 1) | 239 (13.4%) |
-| &nbsp;&nbsp;experienced (y = 0) | 1547 (86.6%) |
+| **FINAL main rows** | **1761** |
+| &nbsp;&nbsp;entry (y = 1) | 235 (13.3%) |
+| &nbsp;&nbsp;experienced (y = 0) | 1526 (86.7%) |
 
-Sensitivity set: 760 non-IT student postings (after the same duplicate removal), labelled entry_level, in data/processed/jobs_students_sensitivity.csv.
+Sensitivity set: 755 non-IT student postings (after the same duplicate removal), labelled entry_level, in data/processed/jobs_students_sensitivity.csv.
 
 ## Goals
 
-- Minimum 1500 rows: reached (1786 rows).
+- Minimum 1500 rows: reached (1761 rows).
 - Expected 2000 rows: NOT reached.

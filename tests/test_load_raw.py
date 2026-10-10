@@ -110,6 +110,9 @@ def test_build_dataset_end_to_end(tmp_path, monkeypatch, capsys):
         ("IT_TAG_ONLY_REVIEW_MD", "reports_dir", "it_tag_only.md"),
         ("LABEL_COOCCURRENCE_MD", "reports_dir", "cooc.md"),
         ("IT_REVIEW_MAIN_MD", "reports_dir", "review_main.md"),
+        ("IT_ROUND1_CSV", "reports_dir", "round1.csv"),
+        ("IT_TAG_ONLY_MAIN_MD", "reports_dir", "tag_only_main.md"),
+        ("LEAKAGE_CHECKS_MD", "reports_dir", "leakage.md"),
     ]:
         monkeypatch.setattr(config, attr, tmp_path / base / fname)
     assert build_dataset.main([]) == 0
@@ -126,3 +129,5 @@ def test_build_dataset_end_to_end(tmp_path, monkeypatch, capsys):
     assert (tmp_path / "reports_dir" / "cooc.md").exists()
     assert (tmp_path / "reports_dir" / "review_main.md").exists()
     assert not (tmp_path / "reports_dir" / "it_tag_only.md").exists()  # no baseline frozen
+    assert (tmp_path / "reports_dir" / "leakage.md").exists()
+    assert (tmp_path / "reports_dir" / "tag_only_main.md").exists()
