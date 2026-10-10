@@ -1,0 +1,722 @@
+{
+  "source": "arbeitnow",
+  "base_url": "https://www.arbeitnow.com/api/job-board-api",
+  "collection_started_utc": "2026-10-10T04:03:28Z",
+  "collection_finished_utc": "2026-10-10T04:05:53Z",
+  "stop_reason": "no_next_link",
+  "python_version": "3.13.5",
+  "requests_version": "2.34.2",
+  "user_agent": "AITU-ML-course-project (educational, non-commercial)",
+  "delay_s": 1.5,
+  "max_pages": 200,
+  "pages": [
+    {
+      "page": 1,
+      "file": "page_001.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=1",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:29Z",
+      "n_jobs": 325,
+      "bytes": 2598240,
+      "sha256": "f0def8af23bb5cb751a9bca1ce71c8614c97a305ee3d9c956b68cfc1ee893aa2"
+    },
+    {
+      "page": 2,
+      "file": "page_002.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=2",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:31Z",
+      "n_jobs": 325,
+      "bytes": 2348767,
+      "sha256": "e9aec14623fbb1f59f29777c987c1db8cc69ba8ebd68f3e1feb838c6be56f176"
+    },
+    {
+      "page": 3,
+      "file": "page_003.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=3",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:33Z",
+      "n_jobs": 100,
+      "bytes": 722971,
+      "sha256": "cf7d6567f62c6f080427a05f672731d19301ff4078542f04d57b40a78407ce93"
+    },
+    {
+      "page": 4,
+      "file": "page_004.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=4",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:35Z",
+      "n_jobs": 100,
+      "bytes": 662540,
+      "sha256": "2b958f48d477ac4a144302eced531953d0f1e169a0f43f5c9028cc26485ecb75"
+    },
+    {
+      "page": 5,
+      "file": "page_005.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=5",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:37Z",
+      "n_jobs": 100,
+      "bytes": 750018,
+      "sha256": "ffbcdbd9008ef3f67c66d332a19153d1315911aa8444302a70cae5d0b0d9be69"
+    },
+    {
+      "page": 6,
+      "file": "page_006.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=6",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:38Z",
+      "n_jobs": 100,
+      "bytes": 920016,
+      "sha256": "cbf8a543a3ce81b532f52af3afd682ba0fb401866fa9768c12b35f2d8979ad08"
+    },
+    {
+      "page": 7,
+      "file": "page_007.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=7",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:40Z",
+      "n_jobs": 100,
+      "bytes": 882319,
+      "sha256": "689488faac306ea3ff510e0e47318ca605f9e613b9487ffc464e4fc8ab2496f0"
+    },
+    {
+      "page": 8,
+      "file": "page_008.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=8",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:42Z",
+      "n_jobs": 100,
+      "bytes": 754923,
+      "sha256": "14d197c439da9228a6e3029dba88e348692facce7ad7b9fdf39294fcf1080d2f"
+    },
+    {
+      "page": 9,
+      "file": "page_009.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=9",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:43Z",
+      "n_jobs": 100,
+      "bytes": 566307,
+      "sha256": "2197856bad2b9d22891ddcc503844e31df24abd61ebdc6d31200fab0ecc2880a"
+    },
+    {
+      "page": 10,
+      "file": "page_010.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=10",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:45Z",
+      "n_jobs": 100,
+      "bytes": 705314,
+      "sha256": "0355ff52097cc9d6746e3b25e0e5f0349770aaf7e8b44f015d1e27242c9bf836"
+    },
+    {
+      "page": 11,
+      "file": "page_011.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=11",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:47Z",
+      "n_jobs": 100,
+      "bytes": 801138,
+      "sha256": "3d5b58350dfa27f0b897772100bff4d5d8084a7d6f1a664014276b92a63219db"
+    },
+    {
+      "page": 12,
+      "file": "page_012.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=12",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:49Z",
+      "n_jobs": 100,
+      "bytes": 739462,
+      "sha256": "43af33ab112bab4b9eb966b28345235c1169a6baaeb7dc86c1e2a71370a34b45"
+    },
+    {
+      "page": 13,
+      "file": "page_013.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=13",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:51Z",
+      "n_jobs": 100,
+      "bytes": 688632,
+      "sha256": "074c304e41d82d2d671eaf510e47f428c8a7b63bbda343bf77a9716a53c807fb"
+    },
+    {
+      "page": 14,
+      "file": "page_014.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=14",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:53Z",
+      "n_jobs": 100,
+      "bytes": 748451,
+      "sha256": "782cd221e4352b8d1ca6d5741fcc4c6c38240ce789b7ef4f840804c8b04ced40"
+    },
+    {
+      "page": 15,
+      "file": "page_015.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=15",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:03:55Z",
+      "n_jobs": 100,
+      "bytes": 686215,
+      "sha256": "6b96f5a1ae879e9830df6e32b06ef6238ad713f4d4d8aa1ac02c0726edcf73c3"
+    },
+    {
+      "page": 16,
+      "file": "page_016.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=16",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:03Z",
+      "n_jobs": 100,
+      "bytes": 553872,
+      "sha256": "631df20f524c6a9cfd9ed340115186e2d2078faeceb52a3d7447462e69ab2d9a"
+    },
+    {
+      "page": 17,
+      "file": "page_017.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=17",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:05Z",
+      "n_jobs": 100,
+      "bytes": 910001,
+      "sha256": "ee95e40238a5885e2b5000f4a77fa44828b1c836b90ab0e69e8297170319cb53"
+    },
+    {
+      "page": 18,
+      "file": "page_018.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=18",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:07Z",
+      "n_jobs": 100,
+      "bytes": 741240,
+      "sha256": "a0cfcca4c5f97ba1146edea21d59bb55e6358a19e708425329db354db94f0a77"
+    },
+    {
+      "page": 19,
+      "file": "page_019.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=19",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:09Z",
+      "n_jobs": 100,
+      "bytes": 684524,
+      "sha256": "8c39851161ccffec08224adf0fa4939eb00bcdd43206b70e1a7ef8701f2010b1"
+    },
+    {
+      "page": 20,
+      "file": "page_020.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=20",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:11Z",
+      "n_jobs": 100,
+      "bytes": 739270,
+      "sha256": "a9e1e7923aedef62835dcc2db32320b6f4067fd1b27774d4d758d6f73d129ef3"
+    },
+    {
+      "page": 21,
+      "file": "page_021.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=21",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:13Z",
+      "n_jobs": 100,
+      "bytes": 618865,
+      "sha256": "465e1b5dd0c39821ea84715af0d26bfe0e131cea79a83382381b2649d30ef996"
+    },
+    {
+      "page": 22,
+      "file": "page_022.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=22",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:15Z",
+      "n_jobs": 100,
+      "bytes": 624954,
+      "sha256": "f933c1640efdfbd1baa19f0857541988de7c2dd5add657c90c3e1595e377006e"
+    },
+    {
+      "page": 23,
+      "file": "page_023.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=23",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:17Z",
+      "n_jobs": 100,
+      "bytes": 524647,
+      "sha256": "12c2e4a618b3d79ee3100a23e857f153a82de85346e09f36f3d5f7ab65721d2a"
+    },
+    {
+      "page": 24,
+      "file": "page_024.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=24",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:18Z",
+      "n_jobs": 100,
+      "bytes": 781272,
+      "sha256": "7418383dd85fa16c23a044e9b5d415d3dfec790124cb0b587049c0603390a99d"
+    },
+    {
+      "page": 25,
+      "file": "page_025.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=25",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:21Z",
+      "n_jobs": 100,
+      "bytes": 647637,
+      "sha256": "50d6428316247232d13531b1c407893d73989dcf315eb89f205c3884f82ed2cc"
+    },
+    {
+      "page": 26,
+      "file": "page_026.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=26",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:23Z",
+      "n_jobs": 100,
+      "bytes": 594000,
+      "sha256": "dbf691fae5b464a2dc44306e8cace2e5faa683a4158f0b95b153723a2e1f185e"
+    },
+    {
+      "page": 27,
+      "file": "page_027.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=27",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:25Z",
+      "n_jobs": 100,
+      "bytes": 494428,
+      "sha256": "a817c3bf99472f95c200cb8f5b4427eb23e1dc3fd1cd3269ea61e13e47534a0a"
+    },
+    {
+      "page": 28,
+      "file": "page_028.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=28",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:26Z",
+      "n_jobs": 100,
+      "bytes": 493154,
+      "sha256": "c21fb978e899287439a5647972aa35cff93ade98d035307ee0334b977f3982d7"
+    },
+    {
+      "page": 29,
+      "file": "page_029.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=29",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:28Z",
+      "n_jobs": 100,
+      "bytes": 486477,
+      "sha256": "707473526fd8a269bd39024c6220298e822d63546c448f0e1eb47a5436b61640"
+    },
+    {
+      "page": 30,
+      "file": "page_030.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=30",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:30Z",
+      "n_jobs": 100,
+      "bytes": 462823,
+      "sha256": "525cabb33f159fa2012a1603045cb0906f5850808acad01e9f3823aafd3ce549"
+    },
+    {
+      "page": 31,
+      "file": "page_031.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=31",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:34Z",
+      "n_jobs": 100,
+      "bytes": 484259,
+      "sha256": "7318923b35010c036c42dee9770871c9378e2cad84cf09515fd8e4ba6541a70d"
+    },
+    {
+      "page": 32,
+      "file": "page_032.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=32",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:36Z",
+      "n_jobs": 100,
+      "bytes": 471326,
+      "sha256": "fe37b5f943459a31ebd76d17c4ae77d142a8998d722b64e79ab588b6d21cb118"
+    },
+    {
+      "page": 33,
+      "file": "page_033.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=33",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:38Z",
+      "n_jobs": 100,
+      "bytes": 477856,
+      "sha256": "dc1479ff7d09e110413661af10d41661cbd88bd1987de95ebb19752e889b0449"
+    },
+    {
+      "page": 34,
+      "file": "page_034.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=34",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:40Z",
+      "n_jobs": 100,
+      "bytes": 492948,
+      "sha256": "91c575ae8d7fe5a268c543c539dfaf7580b57b64b76d93ca86a9826872c30435"
+    },
+    {
+      "page": 35,
+      "file": "page_035.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=35",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:41Z",
+      "n_jobs": 100,
+      "bytes": 451121,
+      "sha256": "abfd68d407d4cad01582310eb168b308ca78a09502fc627abb149352925ca459"
+    },
+    {
+      "page": 36,
+      "file": "page_036.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=36",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:43Z",
+      "n_jobs": 100,
+      "bytes": 463295,
+      "sha256": "5be3faa73624aa1cb438d5de5a733a8fc3e8844ef1c117318e33ba15a6539677"
+    },
+    {
+      "page": 37,
+      "file": "page_037.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=37",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:47Z",
+      "n_jobs": 100,
+      "bytes": 431897,
+      "sha256": "f1da0be4534d3e87e637e14af0eff080ae8d195ded9c0ff787e83fbce3e809cd"
+    },
+    {
+      "page": 38,
+      "file": "page_038.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=38",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:49Z",
+      "n_jobs": 100,
+      "bytes": 427955,
+      "sha256": "e340804148b1b7f0f3de91c8ea94b1aec27e53f5c06a0d0c326d47dc012508c5"
+    },
+    {
+      "page": 39,
+      "file": "page_039.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=39",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:51Z",
+      "n_jobs": 100,
+      "bytes": 399093,
+      "sha256": "b6ca8e7298f1a62b1523b0b1890bda117516adc3898450a7ffce0baa4dc40b50"
+    },
+    {
+      "page": 40,
+      "file": "page_040.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=40",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:52Z",
+      "n_jobs": 100,
+      "bytes": 404904,
+      "sha256": "71bfda255880d40c1ef7ee515b3b406edbb79d7652533ed467329ea9ecf63d93"
+    },
+    {
+      "page": 41,
+      "file": "page_041.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=41",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:54Z",
+      "n_jobs": 100,
+      "bytes": 428334,
+      "sha256": "425848bd298207f42aad5d43f184bb9deed6bd0a5b963797ca6166b840c09e5e"
+    },
+    {
+      "page": 42,
+      "file": "page_042.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=42",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:56Z",
+      "n_jobs": 100,
+      "bytes": 416746,
+      "sha256": "ea1c3fe1b29043771fe60f9f5c9aebcaeb46f2804fabc313d09fef08c1284cca"
+    },
+    {
+      "page": 43,
+      "file": "page_043.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=43",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:04:57Z",
+      "n_jobs": 100,
+      "bytes": 428482,
+      "sha256": "ea997fb01d1f33c33c8830c48e1af3fe36121a536284fbe50ed2cf7224ccc42c"
+    },
+    {
+      "page": 44,
+      "file": "page_044.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=44",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:02Z",
+      "n_jobs": 100,
+      "bytes": 424734,
+      "sha256": "c107ee73021ba0b52768e759a003ef42fd63f489f28ee6857d72c05995dd1748"
+    },
+    {
+      "page": 45,
+      "file": "page_045.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=45",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:03Z",
+      "n_jobs": 100,
+      "bytes": 410492,
+      "sha256": "e950dcb290e3fb5cfed3c6b074372f5f08494f8edc9bb5f3dc2b9be53e666e48"
+    },
+    {
+      "page": 46,
+      "file": "page_046.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=46",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:05Z",
+      "n_jobs": 100,
+      "bytes": 384281,
+      "sha256": "50c3e7f6b7b628c8917a0214c72e11baefab2526f086ddd1cd2fc50cc9f2f073"
+    },
+    {
+      "page": 47,
+      "file": "page_047.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=47",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:07Z",
+      "n_jobs": 100,
+      "bytes": 352171,
+      "sha256": "61e3049fa5b843eb25466ddb594d6f2cc15bf5fdbea650b6ee9d47beaee4c310"
+    },
+    {
+      "page": 48,
+      "file": "page_048.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=48",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:08Z",
+      "n_jobs": 100,
+      "bytes": 338214,
+      "sha256": "9e5065521d604687f11ff5bfcc494507a9dbb44ae222d5282dadfdce6999e276"
+    },
+    {
+      "page": 49,
+      "file": "page_049.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=49",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:10Z",
+      "n_jobs": 100,
+      "bytes": 383301,
+      "sha256": "1fcea43fcc5c46a89065d48bc9d4531f93cd1c67fbfa7e904c411ae486052c21"
+    },
+    {
+      "page": 50,
+      "file": "page_050.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=50",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:14Z",
+      "n_jobs": 100,
+      "bytes": 373858,
+      "sha256": "e1990ab465181d7bbf1c2f80d0b4f8e05b6444ac0db7198f9804262c11ff73d5"
+    },
+    {
+      "page": 51,
+      "file": "page_051.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=51",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:16Z",
+      "n_jobs": 100,
+      "bytes": 365683,
+      "sha256": "49aec8913cd03f5459e7a83822e2f5a939f3694a8efe458a6c6f0547b0199b43"
+    },
+    {
+      "page": 52,
+      "file": "page_052.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=52",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:17Z",
+      "n_jobs": 100,
+      "bytes": 371388,
+      "sha256": "ee2273a073361d41b7aa4e2bf4b2bf9dd74919eebe935e619a614e8fb32cb883"
+    },
+    {
+      "page": 53,
+      "file": "page_053.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=53",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:19Z",
+      "n_jobs": 100,
+      "bytes": 338539,
+      "sha256": "a376be0b1a063b493eb84343655f45fd4199aa1914a08fb8024b9a16f4edd769"
+    },
+    {
+      "page": 54,
+      "file": "page_054.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=54",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:23Z",
+      "n_jobs": 100,
+      "bytes": 369260,
+      "sha256": "6a9ae47cac1faf55eba9946fe371cb595f5f9392ae492dac34ac86ec65c73b50"
+    },
+    {
+      "page": 55,
+      "file": "page_055.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=55",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:25Z",
+      "n_jobs": 100,
+      "bytes": 411237,
+      "sha256": "e952c0935815c1ab6bd0f5cb1bc526f36ec553888dc29acbc34ac434a6e20922"
+    },
+    {
+      "page": 56,
+      "file": "page_056.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=56",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:26Z",
+      "n_jobs": 100,
+      "bytes": 379219,
+      "sha256": "ed1fa4cf2a0f5637def11f8078c299078a679fab82cef19ee66b9756ecbb2e34"
+    },
+    {
+      "page": 57,
+      "file": "page_057.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=57",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:28Z",
+      "n_jobs": 100,
+      "bytes": 379182,
+      "sha256": "d4efe5fc13ff25bde5622ad276de8747c79967ae7f4121a6f3235c32d7efbead"
+    },
+    {
+      "page": 58,
+      "file": "page_058.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=58",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:32Z",
+      "n_jobs": 100,
+      "bytes": 394529,
+      "sha256": "cdb907adeee640f6a6d917e53d2ca1d485255431cab31936765d033345d572a9"
+    },
+    {
+      "page": 59,
+      "file": "page_059.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=59",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:34Z",
+      "n_jobs": 100,
+      "bytes": 439845,
+      "sha256": "e929b1f2d0a781a838478e88551c07e07684ebab91f5cd701815a7e30167b7f2"
+    },
+    {
+      "page": 60,
+      "file": "page_060.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=60",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:35Z",
+      "n_jobs": 100,
+      "bytes": 460093,
+      "sha256": "6fb4e494e8e6014217368f84fd11bacbddf28f7ccd32e63468845b4bec01567f"
+    },
+    {
+      "page": 61,
+      "file": "page_061.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=61",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:37Z",
+      "n_jobs": 100,
+      "bytes": 462413,
+      "sha256": "f38f95b1ba4b7acf4b5bac5c8100e91edb94289844b904add2619eac1d3f5327"
+    },
+    {
+      "page": 62,
+      "file": "page_062.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=62",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:39Z",
+      "n_jobs": 100,
+      "bytes": 487669,
+      "sha256": "8b2a893015b4d2e478053c6a44a6e1e50e312f0261f3d4c9eafddbbea3d00bdb"
+    },
+    {
+      "page": 63,
+      "file": "page_063.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=63",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:41Z",
+      "n_jobs": 100,
+      "bytes": 458571,
+      "sha256": "e0b965ab0dd8b0e71c96d82861e14b1b2a13014a936499471056852f31e59d99"
+    },
+    {
+      "page": 64,
+      "file": "page_064.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=64",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:42Z",
+      "n_jobs": 100,
+      "bytes": 459608,
+      "sha256": "1ad4d87d750880fa33857eaab6708aa9d69c65a9ed5c65d892551d25710310fa"
+    },
+    {
+      "page": 65,
+      "file": "page_065.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=65",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:47Z",
+      "n_jobs": 100,
+      "bytes": 465409,
+      "sha256": "74451779d27a649fecef7d25fde4a6e50ea1775f619e92561464a5414241ba9d"
+    },
+    {
+      "page": 66,
+      "file": "page_066.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=66",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:48Z",
+      "n_jobs": 100,
+      "bytes": 453641,
+      "sha256": "ce549a6a2bd864668f49ffdfc58dafc43e8b4c2f19412f6a59df69066b776f7d"
+    },
+    {
+      "page": 67,
+      "file": "page_067.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=67",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:50Z",
+      "n_jobs": 100,
+      "bytes": 461398,
+      "sha256": "80f64ed606e53f5fb5d238e069f29dad12807ee15320657c31bdca3501501a1c"
+    },
+    {
+      "page": 68,
+      "file": "page_068.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=68",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:52Z",
+      "n_jobs": 100,
+      "bytes": 474860,
+      "sha256": "566710ad1135650deb70208ece6148a1015d9a9b7960b2781cd84a49ea0118ff"
+    },
+    {
+      "page": 69,
+      "file": "page_069.json",
+      "url": "https://www.arbeitnow.com/api/job-board-api?page=69",
+      "http_status": 200,
+      "fetched_at_utc": "2026-10-10T04:05:53Z",
+      "n_jobs": 41,
+      "bytes": 180007,
+      "sha256": "d5b6cd08ab477f4f46c5e3220259693bafba9c5d2369cf167b67339b2b66480b"
+    }
+  ],
+  "api_meta_page1": {
+    "meta": {
+      "current_page": 1,
+      "current_page_url": "https://www.arbeitnow.com/api/job-board-api?page=1",
+      "from": 1,
+      "path": "https://www.arbeitnow.com/api/job-board-api",
+      "per_page": 325,
+      "to": 325,
+      "terms": "This is a free public API for jobs, please do not abuse. I would appreciate linking back to the site. By using the API, you agree to the terms of service present on Arbeitnow.com",
+      "info": "Jobs are updated every hour and order by the `created_at` timestamp. Use `?page=` to paginate. Read more information here: https://www.arbeitnow.com/blog/job-board-api"
+    },
+    "links": {
+      "first": "https://www.arbeitnow.com/api/job-board-api?page=1",
+      "last": null,
+      "prev": null,
+      "next": "https://www.arbeitnow.com/api/job-board-api?page=2"
+    }
+  }
+}
