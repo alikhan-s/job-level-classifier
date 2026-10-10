@@ -1,5 +1,11 @@
 # arbeitnow-experience
 
+Authors: Alikhan Serik, Altynay Ayazbayeva, Alizhan Toleukhan
+
+Course: Machine Learning, Astana IT University (midterm project)
+
+Data collected: 2026-10-10, 04:03:28–04:05:53 UTC (Arbeitnow snapshot 20261010T040328Z)
+
 AITU Machine Learning midterm: predicting the experience level (entry-level vs experienced) of non-IT job postings from the Arbeitnow Job Board API. The fixed project decisions are in [CLAUDE.md](CLAUDE.md).
 
 ## Question
@@ -123,6 +129,22 @@ jupyter notebook notebooks/Midterm_Experience_Level.ipynb   # kernel "arbeitnow-
 ```
 
 `python -m src.build_dataset` never overwrites `data/processed/split.csv`; if the set of main ids changes (for example after a new snapshot) it stops with an error, and `--resplit` regenerates the split only while no model has been evaluated on the test rows.
+
+## Run in Google Colab
+
+Each Colab notebook has its own runtime, so the files must be unzipped inside the notebook that runs the analysis:
+
+1. Unzip `ML_Midterm_Arbeitnow_ExperienceLevel.zip` on your computer and open `notebooks/Midterm_Experience_Level.ipynb` in Colab (File > Upload notebook).
+2. In that notebook, upload the ZIP itself (Files panel on the left > Upload).
+3. Insert a code cell at the top that unzips the ZIP, changes into the project folder and, if needed, installs the pinned packages:
+
+   ```
+   !unzip -q -o ML_Midterm_Arbeitnow_ExperienceLevel.zip -d arbeitnow-experience
+   %cd arbeitnow-experience
+   !pip install -q -r requirements.txt   # if needed; restart the runtime if Colab asks
+   ```
+
+4. Run all cells (Runtime > Run all). The notebook finds `data/` from the project folder, reads only local files and never uses the network. With the pinned versions from requirements.txt the numbers match the saved outputs; other library versions can change them slightly.
 
 ## Results
 
