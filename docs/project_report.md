@@ -1,24 +1,26 @@
 # Predicting the Experience Level of Non-IT Job Postings
 
-**Project report.** Machine Learning, Astana IT University (midterm project)
+**Project report.** Machine Learning Algorithms, Astana IT University (Midterm and Endterm stages)
 
 Authors: Alikhan Serik, Altynay Ayazbayeva, Alizhan Toleukhan
 
 Data collected: 2026-10-10, 04:03:28–04:05:53 UTC (Arbeitnow snapshot 20261010T040328Z)
 
-All numbers in this report are copied from the executed notebook `notebooks/Midterm_Experience_Level.ipynb`, from `README.md` or from the files in `reports/`. "Section N" refers to the numbered sections of the notebook.
+All numbers in this report are copied from the executed notebooks `notebooks/Midterm_Experience_Level.ipynb` and `notebooks/Endterm_Experience_Level.ipynb`, from `README.md` or from the files in `reports/`. Sections 1–15 describe the data and the Midterm stage; Section 16 reports the Endterm stage.
 
 ## 1. The question and why it matters
 
 Our question is: **can the experience level (entry-level vs experienced) of a non-IT vacancy be predicted from its title, company, location, tags, publication date and description?**
 
-Job boards let employers mark the level of a job, but many postings leave this field empty. People at the start of their career, such as graduates or career changers, want to find entry-level jobs quickly. A model that reads the posting and predicts the level could fill the gap or flag postings whose stated level does not match the text. Most public examples of job-data projects are about IT jobs. We look at the other part of the market: marketing, finance, sales, engineering, customer service and similar roles.
+Job boards let employers mark the level of a job, but many postings leave this field empty: 3122 of the 6790 unique postings in our snapshot have no level string. People at the start of their career, such as graduates or career changers, want to find entry-level jobs quickly. A model that reads the posting and predicts the level could fill the gap or flag postings whose stated level does not match the text. Most public examples of job-data projects are about IT jobs. We look at the other part of the market: marketing, finance, sales, engineering, customer service and similar roles.
 
 We treat this as binary classification. A classifier is a model that assigns each posting to one of two classes: entry-level (y = 1) or experienced (y = 0).
 
 ## 2. Data source and collection
 
 **Source.** We use the public Arbeitnow Job Board API (https://www.arbeitnow.com/api/job-board-api). It needs no key. The API returns its terms with every response, and we keep them in the snapshot's `manifest.json`: "This is a free public API for jobs, please do not abuse. I would appreciate linking back to the site. By using the API, you agree to the terms of service present on Arbeitnow.com". The project is educational and non-commercial. We link back to arbeitnow.com in the README.
+
+**Data card and source check.** `DATA_CARD.md` in the repository root is the data card: the source and its link, what one row describes, every raw API field and every column of `jobs_main.csv`, the collection, the rows before and after cleaning, and the source check. The source check has three parts. (1) robots.txt: https://www.arbeitnow.com/robots.txt, read on 2026-11-10, contains `User-agent: *`, an empty `Disallow:` and `Disallow: /*?__hstc`, so the API path is allowed. (2) Terms: the terms quoted above; we made one run of 69 requests with 1.5 s between them and needed no key or login. (3) No data about private people: the rows are job postings published by companies, and we collect no applicant or user data. 188 of the 1761 descriptions (10.7%) contain a phone-like number, often next to the name of an HR contact or recruiter that the employer put in the ad; 0 contain a complete e-mail address. We do not use these contacts: from the description we derive only lengths, keyword counts, years of experience and the language.
 
 **Collector.** `src/collect_arbeitnow.py` requests the pages `?page=1`, `?page=2`, and so on. It waits 1.5 s between requests and gives up on a request after a 30 s timeout. On a connection error, HTTP 429 (too many requests) or a server error it retries up to 4 times with waits of 2, 4, 8 and 16 s, and it follows the server's Retry-After header when one is sent. It stops when a page is empty, when the response has no link to a next page, or when the server returns the same first posting twice. Every response body is saved byte for byte as `page_001.json`, `page_002.json`, and so on. A `manifest.json` stores, for every page, the URL, HTTP status, time, size in bytes and a sha256 hash. A sha256 hash is a fingerprint of a file: if one byte changes, the hash changes. Our loader (`src/load_raw.py`) checks every hash before it reads a page.
 
@@ -205,6 +207,19 @@ Balanced accuracy is the mean of the recall of the two classes. The test macro-F
 | actual entry-level | 23 | 24 |
 | actual experienced | 8 | 298 |
 
+**Final results table** (section 22): cross-validation and test for the baselines and every model. The test scores of LogisticRegression, the tree and KNN were computed after the decision was saved and were not used for any decision.
+
+| model | CV macro-F1 (mean) | CV fold SD | test macro-F1 | test F1 entry | test recall entry | test precision entry |
+|---|---|---|---|---|---|---|
+| dummy most_frequent | 0.464 | 0.000 | 0.464 | 0.000 | 0.000 | 0.000 |
+| dummy stratified | 0.491 | 0.041 | 0.449 | 0.043 | 0.043 | 0.043 |
+| LogisticRegression (C=10) | 0.708 | 0.053 | 0.716 | 0.494 | 0.404 | 0.633 |
+| DecisionTree (max_depth=10) | 0.716 | 0.044 | 0.694 | 0.456 | 0.383 | 0.562 |
+| KNN (k=1) | 0.673 | 0.035 | 0.733 | 0.533 | 0.511 | 0.558 |
+| **SVM (rbf, C=10), chosen** | 0.720 | 0.062 | **0.769** | 0.590 | 0.489 | 0.742 |
+
+Every model beats both dummies on cross-validation and on the test rows, and the SVM is first on both. LogisticRegression (+0.008), the tree (-0.023) and the SVM (+0.050) score on test within one fold SD of their CV mean. KNN is 0.060 above its CV mean (fold SD 0.035), so its second place on test, after fourth place in cross-validation, is likely luck of one small test set.
+
 **Goal checklist** (section 22). The tree, KNN and SVM were also scored on the same test rows only to check the project goals; these numbers were not used for any decision.
 
 | goal | evidence | met |
@@ -241,31 +256,107 @@ On test, the tree (0.931) and KNN (0.932) beat the most_frequent dummy's F1 for 
 - `created_at` behaves like the import time, not the publication date, so post_dow and post_hour describe the import schedule.
 - Part of the score depends on companies seen in training (section 19).
 - Seniority-like role tags are allowed features; their measured effect is small (0.720 vs 0.716).
+- The models overfit: the gaps between the train and the CV macro-F1 are large (SVM 0.967 vs 0.720, tree 0.909 vs 0.716, KNN with k=1 1.000 vs 0.673).
+- The three best models are tied within one fold SD (0.062), so the choice of the SVM is decided by the rule, not by a clear difference.
+- Hyperparameters were tuned and the models were compared on the same 5 folds, so the CV score of the chosen model is slightly optimistic.
+- The grids are small and hand-written (for example, the SVC gamma was not tuned).
 
-## 14. Next steps
+## 14. Conclusions
 
-- **Threshold tuning.** The SVM finds fewer than half of the entry-level test postings (recall 0.489). Moving the decision threshold on the SVM score would trade precision for recall in a controlled way; the balanced-weights trial already showed that recall can rise.
-- **TF-IDF.** TF-IDF turns the words of a text into weighted counts. Using it on the title and description would replace our hand-made keyword lists and could capture wording we did not think of.
-- **More snapshots.** Collecting over several weeks would give more postings and allow a test on a later time period.
-- **A second source.** Jobicy was planned as a second source if we had fewer than 1500 rows. A second board would show whether the model transfers beyond Arbeitnow.
+Can the experience level of a non-IT vacancy be predicted? Partly yes.
 
-## 15. How to reproduce
+- The model is far better than guessing: macro-F1 0.720 in cross-validation and 0.769 on the test rows, against 0.49 for the dummy.
+- It still finds fewer than half of the entry-level postings: recall for entry-level is 0.42 in cross-validation and 0.49 on the test rows.
+- Most of the signal is in the title (+0.149 macro-F1); the description adds +0.043.
+- So the model is good enough to flag candidate postings for a person to check, and not good enough to label postings automatically.
+
+## 15. Endterm plan (Weeks 5-8)
+
+The syllabus topics for Weeks 5-8 are ensembles and hyperparameter tuning, clustering and PCA, and neural networks. We will use all of them. Each one addresses a weakness of the current results.
+
+| topic | what we will do | weakness it addresses | why |
+|---|---|---|---|
+| Ensembles | RandomForest and gradient boosting on the same pipeline and the same split | The single tree overfits (train 0.909 vs CV 0.716) and the fold scores vary (SD up to 0.062) | Bagging averages many trees and cuts variance. Boosting concentrates on the hard rows, and 109 of the 152 out-of-fold errors are missed entry-level postings |
+| Hyperparameter tuning | GridSearchCV / RandomizedSearchCV inside the pipeline with wider grids (SVC gamma, tree min_samples_leaf, forest size), scored by macro-F1; plus tuning of the decision threshold | Small hand-written grids; selection and comparison on the same folds; recall for entry-level 0.42 | A search inside the pipeline covers more settings without leakage, and separating the folds used for tuning from the folds used for comparison gives a less optimistic score. Moving the threshold trades precision for recall in a controlled way |
+| Clustering and PCA | PCA on the 78 preprocessed columns: how much variance a few components carry, whether the classes separate, and the components as input for KNN. KMeans on the postings to find job segments | KNN works with distances in 78 mostly sparse columns (CV 0.673, the weakest model). The errors and the probably noisy labels gather in some kinds of jobs: customer service error rate 0.277, engineering all 11 entry-level postings missed, entry-level postings with senior-sounding titles | Fewer, denser dimensions can make distances more useful for KNN. Clusters show whether the errors concentrate in a few segments, which tells us where features or labels need work |
+| Neural networks | An MLPClassifier in the same pipeline on the same folds | The hand-made flags enter the linear model one by one | An MLP can learn interactions between the flags. With 1408 training rows we expect at most a small gain, and we will report it honestly if it does not beat the SVM |
+
+The same `split.csv` (seed 42) is reused at the Endterm and the Final, so the results stay comparable. TF-IDF on the title and the description is planned for the Final (text features): it turns the words of a text into weighted counts and would replace our hand-made keyword lists. We will collect more snapshots if time allows.
+
+## 16. Endterm: ensembles, unsupervised analysis, MLP
+
+From `notebooks/Endterm_Experience_Level.ipynb` (all numbers copied from its outputs). Slides: `docs/slides/Endterm_Slides.pptx`.
+
+**Continuity.** The same `jobs_main.csv` (1761 rows, 22 features), the same `split.csv` (1408 train / 353 test; the notebook checks a sha256 fingerprint of its content), the same preprocessing pipeline, the same 5 folds, the same metric (macro-F1) and the same decision rule (highest mean CV macro-F1 on the training rows). The notebook refits the six Midterm models and stops if their cross-validation or test scores differ from the Midterm numbers.
+
+**Change log** (feedback or weakness at the Midterm -> fix -> before/after; details and code in sections 1d, 6h and 8 of the Endterm notebook):
+
+| feedback or weakness at the Midterm | fix | before -> after |
+|---|---|---|
+| Feedback at the defense: try to make the classes equal | Class weights, oversampling and undersampling inside the training folds | Forest 0.709 -> 0.766 with class weights (5 of 5 folds; part of the chosen model); oversampling 0.742; undersampling 0.666 |
+| Feedback at the defense: collect more data | Second snapshot of the API (2026-11-11), same frozen rules, 909 new postings used only as extra training rows | No gain: forest CV 0.766 -> 0.758, test 0.815 -> 0.811; the new postings are only 10.6% entry-level |
+| Small hand-written grids; SVC gamma never tuned | GridSearchCV over the whole pipeline, wider grids | SVM CV macro-F1 0.720 -> 0.724: no real gain |
+| Settings chosen and models compared on the same folds | Nested cross-validation | Optimism measured: forest 0.002, SVM re-tuned 0.028, boosting 0.024, MLP 0.023 |
+| Single tree overfits and varies | Random forest, gradient boosting | CV 0.716 -> 0.766; train-CV gap 0.193 -> 0.233 (not fixed) |
+| Recall for entry-level 0.42 | Class weights in the grids; threshold check | CV recall 0.420 -> 0.596; missed entry-level 109 -> 76; false alarms 43 -> 74 |
+| KNN weak, 78 sparse columns suspected | PCA inside the pipeline | 0.673 -> 0.672: the suspicion was wrong |
+| Best three models tied | More families, fold-by-fold comparison | The forest beats the Midterm SVM in 5 of 5 folds (+0.046) |
+
+**Tuned ensembles** (grid search with 5-fold CV on the training rows, preprocessing inside the pipeline):
+
+- RandomForestClassifier, 54 candidates (max_depth, min_samples_leaf, max_features, class_weight; 300 trees): selected max_depth=None, min_samples_leaf=1, max_features="sqrt", class_weight="balanced". CV macro-F1 0.766, fold SD 0.039; nested CV 0.764.
+- GradientBoostingClassifier, 54 candidates (n_estimators, learning_rate, max_depth, subsample): selected 400 stages, learning_rate=0.1, max_depth=4, subsample=1.0. CV macro-F1 0.749, fold SD 0.032; nested CV 0.725.
+
+**Unsupervised analysis** (training rows, label not used): PCA needs 21 components for 90% of the variance and only the first component ("long, detailed posting") is stable under refits. KMeans has a silhouette of about 0.1 for every k; with k = 4 (the largest stable k) two groups are meaningful (long senior postings, 1% entry-level; postings with entry wording, 40% entry-level) and two differ only by the import hour. PCA components and cluster distances do not improve the SVM or the forest; the entry-wording group holds 15% of the rows and about 40% of all errors.
+
+**MLP:** one hidden layer of 16 units, alpha=0.1 (32 candidates). The validation score reaches a plateau at about 200 epochs. CV macro-F1 0.735 (fold SD 0.047), 0.688 to 0.735 over six random seeds, nested CV 0.712; worse than the forest in 4 of 5 folds.
+
+**All models, CV and test** (model choice on training data only, saved in `reports/chosen_model_endterm.json` before the test rows are loaded; table also in `reports/endterm_results.csv`):
+
+| model | stage | CV macro-F1 (mean) | CV fold SD | test macro-F1 | test F1 entry | test recall entry | test precision entry |
+|---|---|---|---|---|---|---|---|
+| dummy most_frequent | baseline | 0.464 | 0.000 | 0.464 | 0.000 | 0.000 | 0.000 |
+| dummy stratified | baseline | 0.491 | 0.041 | 0.449 | 0.043 | 0.043 | 0.043 |
+| LogisticRegression (C=10) | Midterm | 0.708 | 0.053 | 0.716 | 0.494 | 0.404 | 0.633 |
+| DecisionTree (max_depth=10) | Midterm | 0.716 | 0.044 | 0.694 | 0.456 | 0.383 | 0.562 |
+| KNN (k=1) | Midterm | 0.673 | 0.035 | 0.733 | 0.533 | 0.511 | 0.558 |
+| SVM (rbf, C=10), Midterm best | Midterm | 0.720 | 0.062 | 0.769 | 0.590 | 0.489 | 0.742 |
+| SVM re-tuned | Endterm | 0.724 | 0.033 | 0.775 | 0.607 | 0.574 | 0.643 |
+| **RandomForest, chosen** | Endterm | **0.766** | 0.039 | **0.815** | 0.674 | 0.617 | 0.744 |
+| GradientBoosting | Endterm | 0.749 | 0.032 | 0.749 | 0.553 | 0.447 | 0.724 |
+| MLP | Endterm | 0.735 | 0.047 | 0.687 | 0.435 | 0.319 | 0.682 |
+
+- Forest on test: macro-F1 0.815, bootstrap 95% interval [0.751, 0.870]. Forest minus Midterm SVM on test: +0.045, interval [-0.014, +0.106].
+- Errors: the forest makes about as many out-of-fold errors as the Midterm SVM (150 vs 152) but of a different kind (76 missed entry-level and 74 false alarms, against 109 and 43). 44 of the 188 entry-level training postings and 13 of the 47 in test are missed by all eight models.
+- Without the two import-time features (`post_hour`, `post_dow`) the forest scores 0.750 in CV instead of 0.766.
+- **Plan for the Final:** add the text columns `title` and `description_text` of `jobs_main.csv` from the same Arbeitnow snapshot (lawful access verified in `DATA_CARD.md`, linked by `id` and the same `split.csv`), build TF-IDF features inside the pipeline to capture words missed by the fixed keyword lists ("Associate", "Analyst", "Volontär"), and evaluate on the same 5 folds with an ablation (structured -> + title -> + description), the same acceptance rule, and a count of how many of the 44 universally missed postings are found.
+
+## 17. How to reproduce
 
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate      Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 python -m src.build_dataset            # rebuilds data/processed and reports/ from data/raw (no network)
+python -m src.build_extra              # optional: rebuilds data/processed/jobs_extra_train.csv from data/raw_extra
 python -m pytest                       # runs the tests
 jupyter nbconvert --to notebook --execute --inplace notebooks/Midterm_Experience_Level.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/Endterm_Experience_Level.ipynb
+python docs/slides/build_endterm_slides.py
 ```
 
 `python -m src.collect_arbeitnow` adds a new raw snapshot and is the only step that uses the network. The build never overwrites `data/processed/split.csv`; if the set of postings changes, it stops with an error.
 
-## 16. Team contributions
+## 18. Contributions and AI tools
 
 | team member | contribution |
 |---|---|
-| Alikhan Serik | |
-| Altynay Ayazbayeva | |
-| Alizhan Toleukhan | |
+| Alikhan Serik | **Midterm:** API collector (`src/collect_arbeitnow.py`), raw loader and SHA-256 verification (`src/load_raw.py`), target mapping (`src/labels.py`), data card and source check (`DATA_CARD.md`), error analysis and student sensitivity check (Midterm notebook sections 1–4, 17–18, 20, 23–24). **Endterm:** MLP architecture search, epoch learning curves, early-stopping and random-seed stability checks (Section 5), unified CV comparison of all models, permutation importance and model decision freeze (`reports/chosen_model_endterm.json`, Sections 6a–6b, 6f, 6i), test-set evaluation and bootstrap confidence intervals (`reports/endterm_results.csv`, Section 7), Endterm slide deck generation (`docs/slides/build_endterm_slides.py`), Endterm defense slides 5 and 6. |
+| Altynay Ayazbayeva | **Midterm:** Non-IT scope filter and sample audits (`src/it_filter.py`, `reports/it_filter_audit.md`), leakage checks (`src/leakage.py`, `reports/leakage_checks.md`), feature engineering (`src/features.py`, `src/text_utils.py`, `src/config.py`), EDA, DecisionTree and KNN tuning, feature-group ablation (Midterm notebook sections 5, 10b–10c, 12). **Endterm:** Pipeline `GridSearchCV` setup and re-tuned SVM with `gamma` (Section 2), RandomForest and GradientBoosting tuning, tree/stage curves and nested cross-validation (Section 3), unsupervised analysis with PCA and KMeans stability and error linkage (Section 4), Endterm defense slides 3 and 4. |
+| Alizhan Toleukhan | **Midterm:** Dataset build and fixed stratified split (`src/build_dataset.py`, `src/reports.py`, `data/processed/split.csv`), `pytest` suite (`tests/`), preprocessing pipeline (`ColumnTransformer`), metric validation, baselines, LogisticRegression and SVC tuning, company-grouped CV (`StratifiedGroupKFold`), Midterm test evaluation (Midterm notebook sections 6–9, 10a, 10d, 11, 13–16, 19, 21–22). **Endterm:** Continuity and Midterm reproduction checks (Section 1), second API snapshot and extra training data pipeline (`src/build_extra.py`, `reports/extra_data_report.md`), class-balancing experiments and learning curve (Section 6h), cross-model error analysis, 44 missed postings and threshold check (Sections 6c–6e, 6g), change log, conclusions, limitations and Final TF-IDF plan (Sections 8–9), Endterm defense slides 1, 2, 7 and 8. |
+
+AI tools:
+
+- All machine learning code, feature engineering, preprocessing pipelines, hyperparameter tuning, unsupervised analysis (PCA and KMeans), MLP experiments and error analysis were written and run by the team.
+- Claude Code (Anthropic), Midterm: used to assist with boilerplate `pytest` unit tests in `tests/`, `matplotlib` figure styling, `python-pptx` slide layout (`docs/slides/build_slides.py`) and polishing the English wording of the documentation.
+- Claude Code (Anthropic), Endterm: used to assist with `matplotlib` figure layout, formatting markdown tables, polishing the English prose in the notebook and report, and generating the `python-pptx` layout for `docs/slides/build_endterm_slides.py`, as well as cross-checking that reported numbers match the notebook outputs. No other AI tools were used, and the team is prepared to explain every part of the work independently.
