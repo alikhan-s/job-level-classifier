@@ -1,0 +1,222 @@
+{
+  "stage": "Final",
+  "final": "RF structured (Endterm, threshold 0.5)",
+  "no_description": "Stack: RF (no description) + TF-IDF title",
+  "app_models": [
+    "RF structured (Endterm, threshold 0.5)",
+    "Stack: RF + TF-IDF",
+    "TF-IDF + LR"
+  ],
+  "text_accepted_by_the_rule": false,
+  "rule": "accepted if the mean CV macro-F1 gain over the Endterm forest (threshold 0.5) is at least one fold SD of the forest and the model is better in at least 4 of 5 folds (Endterm rule)",
+  "best_text_model": "Stack: RF + TF-IDF",
+  "best_text_model_vs_endterm": {
+    "comparison": "Stack: RF + TF-IDF  vs  RF structured (Endterm, threshold 0.5)",
+    "mean gain": 0.0152,
+    "folds better": 4,
+    "min": 0.0,
+    "max": 0.0242,
+    "SD of the gains": 0.0096,
+    "fold SD of reference": 0.0386,
+    "accepted by the rule": false
+  },
+  "candidates": {
+    "RF structured (Endterm, threshold 0.5)": {
+      "cv_f1_macro": 0.7658,
+      "cv_f1_macro_fold_sd": 0.0386,
+      "cv_pr_auc_entry": 0.6533,
+      "cv_f1_entry": 0.593,
+      "cv_precision_entry": 0.6016,
+      "cv_recall_entry": 0.5959,
+      "cv_thresholds_per_fold": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "RF structured": {
+      "cv_f1_macro": 0.7384,
+      "cv_f1_macro_fold_sd": 0.0378,
+      "cv_pr_auc_entry": 0.6533,
+      "cv_f1_entry": 0.5403,
+      "cv_precision_entry": 0.6098,
+      "cv_recall_entry": 0.4993,
+      "cv_thresholds_per_fold": [
+        0.55,
+        0.45,
+        0.52,
+        0.59,
+        0.54
+      ]
+    },
+    "TF-IDF + LR": {
+      "cv_f1_macro": 0.7427,
+      "cv_f1_macro_fold_sd": 0.0297,
+      "cv_pr_auc_entry": 0.6122,
+      "cv_f1_entry": 0.5523,
+      "cv_precision_entry": 0.569,
+      "cv_recall_entry": 0.5376,
+      "cv_thresholds_per_fold": [
+        0.45,
+        0.39,
+        0.5,
+        0.33,
+        0.39
+      ]
+    },
+    "e5 + LR": {
+      "cv_f1_macro": 0.7006,
+      "cv_f1_macro_fold_sd": 0.0394,
+      "cv_pr_auc_entry": 0.509,
+      "cv_f1_entry": 0.4797,
+      "cv_precision_entry": 0.5071,
+      "cv_recall_entry": 0.4687,
+      "cv_thresholds_per_fold": [
+        0.73,
+        0.58,
+        0.66,
+        0.44,
+        0.68
+      ]
+    },
+    "Stack: RF + TF-IDF": {
+      "cv_f1_macro": 0.781,
+      "cv_f1_macro_fold_sd": 0.0358,
+      "cv_pr_auc_entry": 0.6856,
+      "cv_f1_entry": 0.6183,
+      "cv_precision_entry": 0.6602,
+      "cv_recall_entry": 0.6007,
+      "cv_thresholds_per_fold": [
+        0.35,
+        0.29,
+        0.24,
+        0.34,
+        0.29
+      ]
+    },
+    "Stack: RF + e5": {
+      "cv_f1_macro": 0.7653,
+      "cv_f1_macro_fold_sd": 0.0446,
+      "cv_pr_auc_entry": 0.6606,
+      "cv_f1_entry": 0.5926,
+      "cv_precision_entry": 0.5977,
+      "cv_recall_entry": 0.6065,
+      "cv_thresholds_per_fold": [
+        0.31,
+        0.38,
+        0.26,
+        0.24,
+        0.37
+      ]
+    },
+    "Stack: RF + TF-IDF + e5": {
+      "cv_f1_macro": 0.7748,
+      "cv_f1_macro_fold_sd": 0.0392,
+      "cv_pr_auc_entry": 0.6818,
+      "cv_f1_entry": 0.609,
+      "cv_precision_entry": 0.6131,
+      "cv_recall_entry": 0.6124,
+      "cv_thresholds_per_fold": [
+        0.3,
+        0.3,
+        0.37,
+        0.22,
+        0.31
+      ]
+    },
+    "Stack: RF + TF-IDF (title only)": {
+      "cv_f1_macro": 0.7833,
+      "cv_f1_macro_fold_sd": 0.0417,
+      "cv_pr_auc_entry": 0.6684,
+      "cv_f1_entry": 0.6235,
+      "cv_precision_entry": 0.6345,
+      "cv_recall_entry": 0.6222,
+      "cv_thresholds_per_fold": [
+        0.29,
+        0.31,
+        0.28,
+        0.32,
+        0.31
+      ]
+    },
+    "TF-IDF + LR (title only)": {
+      "cv_f1_macro": 0.7132,
+      "cv_f1_macro_fold_sd": 0.0256,
+      "cv_pr_auc_entry": 0.5274,
+      "cv_f1_entry": 0.4958,
+      "cv_precision_entry": 0.5536,
+      "cv_recall_entry": 0.4519,
+      "cv_thresholds_per_fold": [
+        0.63,
+        0.63,
+        0.61,
+        0.67,
+        0.75
+      ]
+    },
+    "e5 + LR (title only)": {
+      "cv_f1_macro": 0.6829,
+      "cv_f1_macro_fold_sd": 0.0571,
+      "cv_pr_auc_entry": 0.4824,
+      "cv_f1_entry": 0.448,
+      "cv_precision_entry": 0.4896,
+      "cv_recall_entry": 0.425,
+      "cv_thresholds_per_fold": [
+        0.78,
+        0.59,
+        0.66,
+        0.83,
+        0.69
+      ]
+    },
+    "RF metadata + title features": {
+      "cv_f1_macro": 0.7364,
+      "cv_f1_macro_fold_sd": 0.065,
+      "cv_pr_auc_entry": 0.5526,
+      "cv_f1_entry": 0.5424,
+      "cv_precision_entry": 0.5496,
+      "cv_recall_entry": 0.543,
+      "cv_thresholds_per_fold": [
+        0.49,
+        0.53,
+        0.54,
+        0.51,
+        0.5
+      ]
+    },
+    "Stack: RF (no description) + TF-IDF title": {
+      "cv_f1_macro": 0.7666,
+      "cv_f1_macro_fold_sd": 0.0366,
+      "cv_pr_auc_entry": 0.6122,
+      "cv_f1_entry": 0.59,
+      "cv_precision_entry": 0.6624,
+      "cv_recall_entry": 0.5531,
+      "cv_thresholds_per_fold": [
+        0.31,
+        0.38,
+        0.24,
+        0.27,
+        0.48
+      ]
+    }
+  },
+  "threshold_rule": "TunedThresholdClassifierCV: macro-F1 on 5 inner folds of the training part, grid 0.02-0.98",
+  "e5": {
+    "model": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "C": 0.03
+  },
+  "split": {
+    "file": "data/processed/split.csv",
+    "fingerprint_sha256": "85950702b96fa7e63ad898071d5f1806fba680bc9ab0c8fd4fb7ed6d0beb5e2d"
+  },
+  "limitations": [
+    "small entry-level class (188 training, 47 test postings): differences of a few points are within noise",
+    "labels are the employer's own level field and can be wrong",
+    "one job board, one week of postings, 82 % German",
+    "the text is the employer's wording; models learn wording, not the real job requirements"
+  ],
+  "test_rows_used_for_this_decision": false
+}

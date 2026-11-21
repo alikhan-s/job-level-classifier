@@ -2,13 +2,47 @@
 
 Authors: Alikhan Serik, Altynay Ayazbayeva, Alizhan Toleukhan
 
-Course: Machine Learning Algorithms, Astana IT University (course project; this repository holds the Midterm and the Endterm stage)
+Course: Machine Learning Algorithms, Astana IT University (course project; this repository holds the Midterm, the Endterm and the Final stage)
 
 Data collected: 2026-10-10, 04:03:28–04:05:53 UTC (Arbeitnow snapshot 20261010T040328Z)
 
 AITU Machine Learning Algorithms course project: predicting the experience level (entry-level vs experienced) of non-IT job postings from the Arbeitnow Job Board API. Our design decisions are summarised in [Design decisions](#design-decisions).
 
-**Current stage: Endterm.** The Endterm continues the Midterm on the same data and the same saved split and adds tuned ensembles, an unsupervised analysis and an MLP: see [Endterm](#endterm-ensembles-unsupervised-analysis-mlp) below and [notebooks/Endterm_Experience_Level.ipynb](notebooks/Endterm_Experience_Level.ipynb). The sections before it describe the data and the Midterm and are unchanged.
+**Current stage: Final.** The Final adds the text of the postings as a new source of information, read by a pretrained multilingual transformer and by a TF-IDF model we train ourselves, compares it fairly with the Endterm model, and adds a local app. See [Final](#final-text-as-a-new-source-and-a-local-app) right below, [notebooks/Final_Text_Experience_Level.ipynb](notebooks/Final_Text_Experience_Level.ipynb), the report [docs/Final_Report.md](docs/Final_Report.md) (PDF: `docs/Final_Report.pdf`), the slides [docs/slides/Final_Slides.pptx](docs/slides/Final_Slides.pptx) and the fixes asked for at the Endterm defense in [FIXES_FROM_ENDTERM.md](FIXES_FROM_ENDTERM.md). The sections after it describe the data, the Midterm and the Endterm and are unchanged.
+
+## Final: text as a new source, and a local app
+
+**Question.** Does the text of a posting (title and full description) help to predict its experience level, beyond the 22 hand-made features of the Midterm and the Endterm?
+
+**New source.** The columns `title` and `description_text` of `jobs_main.csv`: same API snapshot, same rows (`id`), same `split.csv`. Every posting has both (1761 / 1761). Phone numbers, e-mails and links are masked before any text model sees the text (`src/text_prep.py`). Rights and access: [DATA_CARD.md](DATA_CARD.md#7-source-check); the pretrained model `intfloat/multilingual-e5-small` is MIT-licensed and pinned to revision `614241f6`.
+
+**Models** (all in `src/modeling.py`, all learned steps fitted inside the training folds):
+- our own text model: TF-IDF (title words, title character n-grams, description words) + logistic regression;
+- pretrained component: frozen multilingual-e5-small sentence embeddings of the title and of the whole description (read in 510-token pieces) + logistic regression (`src/text_embed.py`; cache `data/processed/text_embeddings_e5_small.npz`);
+- combinations: the Endterm forest and a text model, stacked;
+- Endterm feedback: PR-AUC for the entry-level class in every table, and every threshold chosen on the training folds (`TunedThresholdClassifierCV`).
+
+**Results** (5-fold CV on the 1408 training rows; test = 353 rows used once after the decision in [reports/chosen_model_final.json](reports/chosen_model_final.json); full table in [reports/final_results.csv](reports/final_results.csv)):
+
+| model | CV macro-F1 | CV PR-AUC | test macro-F1 | test PR-AUC | entry found (test, of 47) | false alarms (test, of 306) |
+|---|---|---|---|---|---|---|
+| **Endterm forest, threshold 0.5 (final model)** | **0.766** | 0.653 | **0.815** | 0.749 | 29 | 10 |
+| Endterm forest, threshold from training folds | 0.738 | 0.653 | 0.815 | 0.749 | 29 | 10 |
+| TF-IDF + LR (text only, ours) | 0.743 | 0.612 | 0.750 | 0.643 | 26 | 19 |
+| e5 + LR (text only, pretrained) | 0.701 | 0.509 | 0.739 | 0.633 | 23 | 15 |
+| Stack: forest + TF-IDF | 0.781 | 0.686 | 0.808 | 0.772 | 35 | 22 |
+| Stack: forest + e5 | 0.765 | 0.661 | 0.870 | 0.786 | 36 | 10 |
+| Stack: forest + TF-IDF + e5 | 0.775 | 0.682 | 0.839 | 0.773 | 32 | 10 |
+
+**Answer.**
+- **Text alone vs hand-made features.** The text alone is almost as informative as the hand-made features (TF-IDF 0.753 vs forest 0.766 at threshold 0.5).
+- **Our own model vs the pretrained one.** Our simple TF-IDF model beats the pretrained transformer (0.753 vs 0.710; PR-AUC 0.612 vs 0.509), because the level is said in a few specific words.
+- **Text + structured features.** Better in 4 of 5 folds and equal in the fifth (+0.015 macro-F1, +0.032 PR-AUC), also for unseen companies, but below the Endterm acceptance rule (gain ≥ one fold SD = 0.039), so **the Endterm forest stays the final model**.
+- **Test rows.** The differences are within noise. The e5 stack's 0.870 on test was not supported by cross-validation and was not chosen.
+- **The Endterm hypothesis.** The text finds 12 of the 44 postings every Endterm model missed.
+- **Postings without a description.** The app uses a stack of a forest on metadata + title features with TF-IDF of the title (CV 0.767, test 0.792).
+
+**Local app.** `streamlit run app/streamlit_app.py` loads [models/final_model.joblib](models/model_card.json) (fitted pipelines with all preprocessing and the thresholds chosen on the training rows), takes a new posting, and shows the probability of entry-level, the decision, the words behind it, and the other saved models. Invalid input (no title, too long) gives an error; a missing or very short description, other languages, IT and student postings give warnings. The same prediction runs from the command line: `python -m src.predict --title "..." --description-file ad.txt`. The app's input path is tested to reproduce the stored training features exactly (`tests/test_predict.py`).
 
 Data card (source, what one row is, every field, collection, source check): [DATA_CARD.md](DATA_CARD.md).
 
@@ -151,6 +185,27 @@ Fixed split ([data/processed/split.csv](data/processed/split.csv), stratified 80
 
 ## How to reproduce
 
+**Final stage (from a clean start):**
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate      Linux/macOS: source .venv/bin/activate
+pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu   # CPU build of torch (about 200 MB)
+pip install -r requirements.txt
+python -m pytest                                   # all tests, including the app's prediction path
+python -m src.text_embed                           # optional: rebuilds data/processed/text_embeddings_e5_small.npz
+                                                   #   (downloads multilingual-e5-small once, ~470 MB; about 25 min on CPU)
+jupyter nbconvert --to notebook --execute --inplace notebooks/Final_Text_Experience_Level.ipynb   # about 40-50 min
+python -m src.train_final                          # optional: refits models/final_model.joblib from the saved decision
+streamlit run app/streamlit_app.py                 # the local app, http://localhost:8501
+python docs/slides/build_final_slides.py           # optional: rebuilds the Final slides
+python docs/build_report_pdf.py                    # optional: rebuilds docs/Final_Report.pdf (needs Edge or Chrome)
+```
+
+The Final notebook needs only local files (`data/processed/`, including the embedding cache, and the decision files of the earlier stages); it loads the pretrained encoder only to encode a few new sentences in section 4c. Run-to-run variation is measured in its section 11: the forest's seed (seeds 0–9 give 0.752–0.764 instead of 0.766), the fold assignment (about ±0.01), and the embeddings (reproducible to 4·10⁻⁵); the conclusions hold in every case.
+
+**Midterm and Endterm stages:**
+
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate      Linux/macOS: source .venv/bin/activate
@@ -170,6 +225,19 @@ To run the Endterm notebook without opening it: `jupyter nbconvert --to notebook
 `python -m src.build_dataset` never overwrites `data/processed/split.csv`; if the set of main ids changes (for example after a new snapshot) it stops with an error, and `--resplit` regenerates the split only while no model has been evaluated on the test rows.
 
 ## Repository contents
+
+Final stage:
+
+- `notebooks/Final_Text_Experience_Level.ipynb`: the Final analysis with saved outputs (new source, text models, threshold and PR-AUC, comparison, decision, hypothesis test, test rows, error analysis, run-to-run variation, the app's model, conclusions, who did what).
+- `src/text_prep.py` (contact masking), `src/text_embed.py` (pretrained e5 encoder, chunked encoding, cache), `src/modeling.py` (all Final models and the registry of candidates), `src/evaluation.py` (one CV protocol for all models, bootstrap, McNemar), `src/predict.py` (input checks and prediction for new input), `src/train_final.py` (fits and saves the app's models).
+- `app/streamlit_app.py` (the local app), `app/examples.json` (8 postings of the second snapshot for the demo), `.streamlit/config.toml` (no usage statistics are sent).
+- `models/final_model.joblib` (saved models with preprocessing and thresholds), `models/model_card.json`.
+- `data/processed/text_embeddings_e5_small.npz` (e5 embeddings of all postings, with text hashes).
+- `reports/chosen_model_final.json` (the decision, saved before the test rows were loaded), `reports/final_results.csv` (CV and test scores of every candidate), `reports/figures/f01 ... f04`.
+- `docs/Final_Report.md` / `.pdf` (the written report), `docs/slides/Final_Slides.pptx` and `docs/slides/build_final_slides.py` (slides with speaker notes), `FIXES_FROM_ENDTERM.md` (the list of fixes from the Endterm defense and how they were addressed).
+- `tests/test_text_prep.py`, `tests/test_modeling.py`, `tests/test_predict.py` (new tests).
+
+Midterm and Endterm stages:
 
 - [DATA_CARD.md](DATA_CARD.md): the data card (source and link, what one row describes, all raw fields and all 33 columns of `jobs_main.csv`, collection, rows before and after cleaning, source check).
 - [docs/project_report.md](docs/project_report.md): the project report.
@@ -317,7 +385,17 @@ The Final adds the text of the postings: the columns `title` and `description_te
 | Altynay Ayazbayeva | **Midterm:** Non-IT scope filter and sample audits (`src/it_filter.py`, `reports/it_filter_audit.md`), leakage checks (`src/leakage.py`, `reports/leakage_checks.md`), feature engineering (`src/features.py`, `src/text_utils.py`, `src/config.py`), EDA, DecisionTree and KNN tuning, feature-group ablation (Midterm notebook sections 5, 10b–10c, 12). **Endterm:** Pipeline `GridSearchCV` setup and re-tuned SVM with `gamma` (Section 2), RandomForest and GradientBoosting tuning, tree/stage curves and nested cross-validation (Section 3), unsupervised analysis with PCA and KMeans stability and error linkage (Section 4), Endterm defense slides 3 and 4. |
 | Alizhan Toleukhan | **Midterm:** Dataset build and fixed stratified split (`src/build_dataset.py`, `src/reports.py`, `data/processed/split.csv`), `pytest` suite (`tests/`), preprocessing pipeline (`ColumnTransformer`), metric validation, baselines, LogisticRegression and SVC tuning, company-grouped CV (`StratifiedGroupKFold`), Midterm test evaluation (Midterm notebook sections 6–9, 10a, 10d, 11, 13–16, 19, 21–22). **Endterm:** Continuity and Midterm reproduction checks (Section 1), second API snapshot and extra training data pipeline (`src/build_extra.py`, `reports/extra_data_report.md`), class-balancing experiments and learning curve (Section 6h), cross-model error analysis, 44 missed postings and threshold check (Sections 6c–6e, 6g), change log, conclusions, limitations and Final TF-IDF plan (Sections 8–9), Endterm defense slides 1, 2, 7 and 8. |
 
-AI tools:
+**Final stage:**
+
+| team member | contribution at the Final |
+|---|---|
+| Alikhan Serik | Pretrained text component: choice of multilingual-e5, chunked encoding and embedding cache (`src/text_embed.py`), embedding checks (Final notebook section 4), local app (`app/streamlit_app.py`, `src/predict.py`), app demo |
+| Altynay Ayazbayeva | TF-IDF text model and contact masking (`src/text_prep.py`, `src/modeling.py`), stacking and the ablation (sections 3 and 6), company-grouped and extra-data checks, written report (`docs/Final_Report.md`) |
+| Alizhan Toleukhan | Continuity checks, threshold search and PR-AUC protocol (`src/evaluation.py`, section 5), decision file, hypothesis test, test evaluation and error analysis (sections 7–10), run-to-run variation (section 11), slides |
+
+AI tools, Final: Claude Code (Anthropic) drafted most of the new code of the Final (`src/text_prep.py`, `src/text_embed.py`, `src/modeling.py`, `src/evaluation.py`, `src/predict.py`, `src/train_final.py`, `app/streamlit_app.py`, the new tests), the Final notebook, the report and the slide builder, following our Endterm plan and the proctor's feedback. The team reviewed the code, re-ran the notebook and the tests, checked the reported numbers against the outputs and tried the app on new postings.
+
+AI tools, Midterm and Endterm:
 
 - All machine learning code, feature engineering, preprocessing pipelines, hyperparameter tuning, unsupervised analysis (PCA and KMeans), MLP experiments and error analysis were written and run by the team.
 - Claude Code (Anthropic), Midterm: used to assist with boilerplate `pytest` unit tests in `tests/`, `matplotlib` figure styling, `python-pptx` slide layout (`docs/slides/build_slides.py`) and polishing the English wording of the documentation.

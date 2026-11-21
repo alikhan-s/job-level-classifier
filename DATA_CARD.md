@@ -179,3 +179,11 @@ So about one description in ten contains a business contact (a phone number, oft
 - Some descriptions contain a business contact of the employer (section 7).
 
 The full list is in [README.md](README.md#known-limitations).
+
+## 9. Final stage: the text as a new source
+
+- **What changed.** Until the Endterm, the title and the description entered the models only through hand-made counts and flags (section 5). At the Final, text models read `title` and `description_text` directly. These columns come from the same snapshot and the same rows; nothing was collected again, and the objects and `split.csv` are unchanged.
+- **Coverage.** All 1761 main postings have a title and a description (shortest description 324 characters), in both splits.
+- **Contacts.** Before any text model sees the text, phone numbers (189 descriptions), links (53) and e-mail addresses (0) are replaced by the words PHONE, URL and EMAIL (`src/text_prep.py`). Recruiters' names are not removed; the TF-IDF vocabulary keeps only terms that occur in at least 3 training descriptions.
+- **Derived file.** `data/processed/text_embeddings_e5_small.npz` holds the sentence embeddings of the cleaned titles and descriptions of the 1761 main and 909 extra postings, computed with the pretrained model `intfloat/multilingual-e5-small` (MIT licence, revision `614241f622f53c4eeff9890bdc4f31cfecc418b3`), stored as float16 with a SHA-1 hash of every encoded text. It is rebuilt with `python -m src.text_embed`.
+- **Use.** Educational, non-commercial, inside the course project, as for all other columns (section 7).
