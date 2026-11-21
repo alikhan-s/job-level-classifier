@@ -3,3 +3,5 @@ __pycache__/
 .ipynb_checkpoints/
 *.zip
 data/interim/*.csv
+.pytest_cache/
+.streamlit/secrets.toml

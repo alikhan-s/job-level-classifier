@@ -1,0 +1,10 @@
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+maxUploadSize = 5
+
+[theme]
+base = "light"
+primaryColor = "#1F5F99"

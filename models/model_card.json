@@ -1,0 +1,112 @@
+{
+  "final": "RF structured (Endterm, threshold 0.5)",
+  "no_description": "Stack: RF (no description) + TF-IDF title",
+  "training_rows": 1408,
+  "training_entry_level": 188,
+  "split_fingerprint": "85950702b96fa7e63ad898071d5f1806fba680bc9ab0c8fd4fb7ed6d0beb5e2d",
+  "random_state": 42,
+  "versions": {
+    "python": "3.13.5",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "sklearn": "1.9.1",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.23.0",
+    "sentence_transformers": "6.3.0",
+    "streamlit": "1.67.0"
+  },
+  "created_utc": "2026-11-20T21:39:27Z",
+  "question": "Is a non-IT job posting entry-level (1) or experienced (0)?",
+  "output": "probability that the posting is entry-level; the label is 'entry-level' when the probability is at least the model's threshold, which was chosen on the training folds",
+  "models": {
+    "RF structured (Endterm, threshold 0.5)": {
+      "description": "Endterm model: 22 hand-made features, RandomForest with class weights, threshold 0.5",
+      "inputs": "all",
+      "threshold": 0.5,
+      "scores": {
+        "cv_f1_macro": 0.7658,
+        "cv_f1_macro_sd": 0.0386,
+        "cv_pr_auc_entry": 0.6533,
+        "cv_recall_entry": 0.5959,
+        "cv_precision_entry": 0.6016,
+        "test_f1_macro": 0.8146,
+        "test_pr_auc_entry": 0.7492,
+        "test_f1_entry": 0.6744,
+        "test_recall_entry": 0.617,
+        "test_precision_entry": 0.7436,
+        "test_balanced_accuracy": 0.7922,
+        "threshold": 0.5
+      }
+    },
+    "Stack: RF (no description) + TF-IDF title": {
+      "description": "RandomForest on metadata and title features + TF-IDF of the title, stacked",
+      "inputs": "title",
+      "threshold": 0.32,
+      "scores": {
+        "cv_f1_macro": 0.7666,
+        "cv_f1_macro_sd": 0.0366,
+        "cv_pr_auc_entry": 0.6122,
+        "cv_recall_entry": 0.5531,
+        "cv_precision_entry": 0.6624,
+        "test_f1_macro": 0.7923,
+        "test_pr_auc_entry": 0.6459,
+        "test_f1_entry": 0.6364,
+        "test_recall_entry": 0.5957,
+        "test_precision_entry": 0.6829,
+        "test_balanced_accuracy": 0.7766,
+        "threshold": 0.32
+      }
+    },
+    "Stack: RF + TF-IDF": {
+      "description": "structured RandomForest and TF-IDF text model, combined by stacking",
+      "inputs": "all",
+      "threshold": 0.21,
+      "scores": {
+        "cv_f1_macro": 0.781,
+        "cv_f1_macro_sd": 0.0358,
+        "cv_pr_auc_entry": 0.6856,
+        "cv_recall_entry": 0.6007,
+        "cv_precision_entry": 0.6602,
+        "test_f1_macro": 0.8083,
+        "test_pr_auc_entry": 0.7717,
+        "test_f1_entry": 0.6731,
+        "test_recall_entry": 0.7447,
+        "test_precision_entry": 0.614,
+        "test_balanced_accuracy": 0.8364,
+        "threshold": 0.21
+      }
+    },
+    "TF-IDF + LR": {
+      "description": "our own text model: TF-IDF of title and description + logistic regression",
+      "inputs": "all",
+      "threshold": 0.5,
+      "scores": {
+        "cv_f1_macro": 0.7427,
+        "cv_f1_macro_sd": 0.0297,
+        "cv_pr_auc_entry": 0.6122,
+        "cv_recall_entry": 0.5376,
+        "cv_precision_entry": 0.569,
+        "test_f1_macro": 0.75,
+        "test_pr_auc_entry": 0.6432,
+        "test_f1_entry": 0.5652,
+        "test_recall_entry": 0.5532,
+        "test_precision_entry": 0.5778,
+        "test_balanced_accuracy": 0.7455,
+        "threshold": 0.5
+      }
+    }
+  },
+  "decision_file": "reports/chosen_model_final.json",
+  "intended_use": "Suggest candidate entry-level postings to a person, for example to fill an empty level field on a job board. Not for automatic labelling without review.",
+  "limitations": [
+    "small entry-level class (188 training, 47 test postings): differences of a few points are within noise",
+    "labels are the employer's own level field and can be wrong",
+    "one job board, one week of postings, 82 % German",
+    "the text is the employer's wording; models learn wording, not the real job requirements"
+  ],
+  "pretrained_encoder": {
+    "name": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "licence": "MIT"
+  }
+}
