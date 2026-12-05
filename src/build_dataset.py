@@ -22,8 +22,14 @@ from pathlib import Path
 import pandas as pd
 
 from src import config
-from src.features import (build_features, city_from_location, is_non_place, raw_city,
-                          read_feature_columns, write_feature_columns)
+from src.features import (
+    build_features,
+    city_from_location,
+    is_non_place,
+    raw_city,
+    read_feature_columns,
+    write_feature_columns,
+)
 from src.labels import label_posting, print_mapping_summary
 from src.leakage import write_leakage_report
 from src.load_raw import load_arbeitnow, read_manifest, save_flat, snapshot_dirs, write_vocab_reports

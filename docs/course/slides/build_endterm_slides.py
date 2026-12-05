@@ -16,8 +16,23 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_slides as B  # noqa: E402
-from build_slides import (ACCENT, ACCENT_LIGHT, CW, GREY, LINE, MX, PANEL, SH, SW, WHITE, P,  # noqa: E402
-                          caption, card, new_slide, picture, rect, table, text)
+from build_slides import (  # noqa: E402
+    ACCENT,
+    ACCENT_LIGHT,
+    CW,
+    GREY,
+    MX,
+    SH,
+    SW,
+    P,
+    caption,
+    card,
+    new_slide,
+    picture,
+    rect,
+    table,
+    text,
+)
 from pptx import Presentation  # noqa: E402
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN  # noqa: E402
 from pptx.util import Inches  # noqa: E402
@@ -182,7 +197,6 @@ def slide_4(prs):
         "- A map or a cluster is a description, not proof of real groups.\n"
         "Hand over to Alikhan: the neural network."))
     y0 = 1.4
-    fw_box = 6.5
     fx, fy, fw, fh = picture(s, "e06_kmeans_choose_k.png", MX, y0, CW, 2.2)
     caption(s, MX, fy + fh + 0.02, CW,
             "KMeans for k = 2 to 10: inertia, silhouette and stability (adjusted Rand index between refits on 80% of the rows)")

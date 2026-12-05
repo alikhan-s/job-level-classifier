@@ -1,7 +1,6 @@
 import pytest
 
-from src.text_utils import (count_cues, count_list_items, detect_language,
-                            extract_years_experience, html_to_text)
+from src.text_utils import count_cues, count_list_items, detect_language, extract_years_experience, html_to_text
 
 
 def test_html_to_text_removes_tags_unescapes_and_drops_footer():

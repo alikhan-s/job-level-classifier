@@ -13,8 +13,14 @@ import pandas as pd
 from joblib import Parallel, delayed
 from scipy.stats import binomtest
 from sklearn.base import clone
-from sklearn.metrics import (average_precision_score, balanced_accuracy_score, f1_score, precision_score,
-                             recall_score, roc_auc_score)
+from sklearn.metrics import (
+    average_precision_score,
+    balanced_accuracy_score,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 
 from src.modeling import build
 

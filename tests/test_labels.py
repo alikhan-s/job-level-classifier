@@ -1,6 +1,6 @@
 import pytest
 
-from src.labels import EXPERIENCED, OTHER, STUDENT, ENTRY, classify_string, label_posting
+from src.labels import ENTRY, EXPERIENCED, OTHER, STUDENT, classify_string, label_posting
 
 CASES = [
     (["Unbefristeter arbeitsvertrag", "berufserfahren"], "experienced"),

@@ -81,8 +81,17 @@ def download_model(
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--url", default=None, help="Release asset URL (default: MODEL_URL env var or src.download_model.MODEL_URL)")
-    ap.add_argument("--dest", type=Path, default=DEFAULT_DEST, help="Destination path (default: models/final_model.joblib)")
+    ap.add_argument(
+        "--url",
+        default=None,
+        help="Release asset URL (default: MODEL_URL env var or src.download_model.MODEL_URL)",
+    )
+    ap.add_argument(
+        "--dest",
+        type=Path,
+        default=DEFAULT_DEST,
+        help="Destination path (default: models/final_model.joblib)",
+    )
     ap.add_argument("--force", action="store_true", help="Re-download even if the destination already exists")
     args = ap.parse_args(argv)
     already = args.dest.exists() and not args.force

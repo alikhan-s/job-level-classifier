@@ -20,8 +20,25 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_slides as B  # noqa: E402
-from build_slides import (ACCENT, ACCENT_LIGHT, CW, DARK, FIG, GREY, MX, PANEL, SH, SW, WHITE, P,  # noqa: E402
-                          arrow, caption, card, footer, picture, rect, table, text)
+from build_slides import (  # noqa: E402
+    ACCENT,
+    ACCENT_LIGHT,
+    CW,
+    FIG,
+    GREY,
+    MX,
+    PANEL,
+    SH,
+    SW,
+    P,
+    arrow,
+    caption,
+    card,
+    footer,
+    picture,
+    table,
+    text,
+)
 from pptx import Presentation  # noqa: E402
 from pptx.dml.color import RGBColor  # noqa: E402
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN  # noqa: E402
