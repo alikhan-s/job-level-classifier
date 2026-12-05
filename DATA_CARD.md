@@ -21,7 +21,7 @@ One row is one job posting that a company published on Arbeitnow and that was op
 - What was requested: the pages `?page=1`, `?page=2`, ... of the endpoint, 69 requests in total. Every request returned HTTP 200. The run stopped normally because the last page had no link to a next page (`stop_reason` = `no_next_link`).
 - Result: 69 pages with 7291 job objects (325 on pages 1 and 2, 100 on each of the next 66 pages, 41 on the last page), 40,190,295 bytes in total.
 - Politeness: 1.5 s wait between requests; User-Agent "AITU-ML-course-project (educational, non-commercial)"; 30 s timeout; on a connection error, HTTP 429 or a server error up to 4 retries with waits of 2, 4, 8 and 16 s, following the server's Retry-After header when one is sent.
-- Raw data: every response body is saved byte for byte as `page_001.json` ... `page_069.json` in [data/raw/arbeitnow/20261010T040328Z/](data/raw/arbeitnow/20261010T040328Z/). The file `manifest.json` in the same folder stores, for every page, the URL, HTTP status, fetch time, number of jobs, size in bytes and sha256 hash, plus the start and end time of the run and the `meta` block of page 1 (with the API terms).
+- Raw data: when collected locally (`python -m src.collect_arbeitnow`), every response body is saved byte for byte as `page_001.json` ... `page_069.json` under `data/raw/arbeitnow/20261010T040328Z/`. Raw snapshots are omitted from the public repository for privacy and size; the file `manifest.json` stores, for every page, the URL, HTTP status, fetch time, number of jobs, size in bytes and sha256 hash, plus the start and end time of the run and the `meta` block of page 1 (with the API terms).
 - Raw files are never edited. [src/load_raw.py](src/load_raw.py) checks every sha256 before it reads a page and stops if one does not match.
 - From raw to table: `python -m src.build_dataset` rebuilds `data/processed/` and `reports/` from the raw snapshot, without the network.
 
@@ -66,7 +66,7 @@ Each response is a JSON object with three keys: `data` (the list of job objects)
 
 ### 5.2 Columns of `data/processed/jobs_main.csv`
 
-1761 rows, 33 columns: 9 reference columns, 2 target columns and 22 features. Missing = share of empty values over all 1761 rows. Feature groups: A = metadata, B = title, C = description. Feature definitions are the same as in [README.md](README.md#features) and `data/processed/feature_columns.json`.
+1761 rows, 33 columns: 9 reference columns, 2 target columns and 22 features. Missing = share of empty values over all 1761 rows. Feature groups: A = metadata, B = title, C = description. Feature definitions are the same as in [docs/methodology.md](docs/methodology.md#features) and `data/processed/feature_columns.json`. In the public repository, `title` and `description_text` have e-mails, links and phone numbers masked via `src/text_prep.py`.
 
 | # | column | type | meaning | role | missing |
 |---|---|---|---|---|---|
@@ -162,7 +162,7 @@ So about one description in ten contains a business contact (a phone number, oft
 
 | criterion | how the project meets it |
 |---|---|
-| own collection code, raw snapshot and collection date | [src/collect_arbeitnow.py](src/collect_arbeitnow.py); raw pages and `manifest.json` in [data/raw/arbeitnow/20261010T040328Z/](data/raw/arbeitnow/20261010T040328Z/); collected 2026-10-10, 04:03:28-04:05:53 UTC |
+| own collection code, raw snapshot and collection date | [src/collect_arbeitnow.py](src/collect_arbeitnow.py); raw pages and `manifest.json` (`data/raw/arbeitnow/20261010T040328Z/`, omitted from the public repo and re-collectable); collected 2026-10-10, 04:03:28-04:05:53 UTC |
 | at least 1,000 rows | 1761 rows after cleaning |
 | structured features and a text field | 22 structured features (binary, numeric, categorical); `description_text` and `title` are kept as text |
 | a target the features can reasonably explain | experience level from `job_types`; in cross-validation the chosen model reaches macro-F1 0.720 against 0.491 for the better dummy |
@@ -178,7 +178,7 @@ So about one description in ten contains a business contact (a phone number, oft
 - The entry-level class is small: 235 rows, 47 of them in the test part.
 - Some descriptions contain a business contact of the employer (section 7).
 
-The full list is in [README.md](README.md#known-limitations).
+The full list is in [docs/methodology.md](docs/methodology.md#known-limitations).
 
 ## 9. Final stage: the text as a new source
 

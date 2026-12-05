@@ -1,12 +1,12 @@
-"""Build docs/slides/Midterm_Slides.pptx (midterm defense deck, 9 slides, 16:9).
+"""Build docs/course/slides/Midterm_Slides.pptx (midterm defense deck, 9 slides, 16:9).
 
 Run from anywhere:
 
-    python docs/slides/build_slides.py
+    python docs/course/slides/build_slides.py
 
 Needs python-pptx and Pillow (pip install python-pptx). The figures are read from
-reports/figures/. Every number on the slides is copied from README.md, DATA_CARD.md,
-docs/project_report.md or the executed notebook; change them here if the notebook changes.
+reports/figures/. Every number on the slides is copied from docs/methodology.md, DATA_CARD.md,
+docs/course/project_report.md or the executed notebook; change them here if the notebook changes.
 
 After saving, the script re-opens the file and checks that no shape leaves the slide
 and that no text is likely to overflow its box (estimate from font metrics).
@@ -26,7 +26,7 @@ from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Inches, Pt
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 FIG = ROOT / "reports" / "figures"
 OUT = Path(__file__).resolve().parent / "Midterm_Slides.pptx"
 

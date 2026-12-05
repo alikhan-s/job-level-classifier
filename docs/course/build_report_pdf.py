@@ -1,10 +1,10 @@
-"""Render docs/Final_Report.md to docs/Final_Report.html and docs/Final_Report.pdf.
+"""Render docs/course/Final_Report.md to docs/course/Final_Report.html and docs/course/Final_Report.pdf.
 
 Markdown -> HTML with mistune (installed with nbconvert), HTML -> PDF with a headless
 Chromium browser (Microsoft Edge or Google Chrome). Figures are referenced from
 reports/figures/ by relative paths in the Markdown.
 
-    python docs/build_report_pdf.py
+    python docs/course/build_report_pdf.py
 """
 import shutil
 import subprocess
@@ -45,7 +45,7 @@ def find_browser() -> str:
               shutil.which("chromium") or "", shutil.which("google-chrome") or "", shutil.which("msedge") or ""]:
         if c and Path(c).exists():
             return c
-    raise SystemExit("No Edge/Chrome found: open docs/Final_Report.html in a browser and print it to PDF.")
+    raise SystemExit("No Edge/Chrome found: open docs/course/Final_Report.html in a browser and print it to PDF.")
 
 
 def main() -> int:

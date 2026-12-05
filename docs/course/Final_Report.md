@@ -104,7 +104,7 @@ The decision was saved in `reports/chosen_model_final.json` before the test rows
 | Stack: forest + e5 | 0.765 | 0.045 | 0.661 | 0.607 | 0.598 | 0.31 |
 | Stack: forest + TF-IDF + e5 | 0.775 | 0.039 | 0.682 | 0.612 | 0.613 | 0.30 |
 
-![Out-of-fold precision-recall curves and macro-F1 against the threshold](../reports/figures/f02_pr_curves_and_thresholds_cv.png)
+![Out-of-fold precision-recall curves and macro-F1 against the threshold](../../reports/figures/f02_pr_curves_and_thresholds_cv.png)
 
 *Figure 1. Left: out-of-fold precision–recall curves of the training rows. Right: macro-F1 against the threshold; thin lines are the thresholds chosen inside the five training parts.*
 
@@ -116,7 +116,7 @@ The checks on the embeddings explain why:
 - But the main directions of the embedding space separate German from English and one occupation from another, not entry-level from experienced (Figure 2).
 - The level of a job is signalled by a few specific words (*trainee*, *junior*, *Leiter*, *Berufserfahrung*). TF-IDF keeps these words; a sentence embedding summarises the topic and averages them away.
 
-![e5 embeddings of the training postings, PCA](../reports/figures/f01_e5_pca_map.png)
+![e5 embeddings of the training postings, PCA](../../reports/figures/f01_e5_pca_map.png)
 
 *Figure 2. The first two principal components of the e5 embeddings, coloured by class (left) and by language (right).*
 
@@ -148,7 +148,7 @@ For the class-weighted forest, choosing the threshold on four inner folds lowers
 | Stack: forest + e5 | 0.870 [0.814, 0.921] | 0.786 | 36 | 10 | 0.27 |
 | Stack: forest + TF-IDF + e5 | 0.839 [0.778, 0.894] | 0.773 | 32 | 10 | 0.32 |
 
-![Precision-recall curves and confusion matrices on the test rows](../reports/figures/f03_test_pr_and_confusion.png)
+![Precision-recall curves and confusion matrices on the test rows](../../reports/figures/f03_test_pr_and_confusion.png)
 
 *Figure 3. Test rows: precision–recall curves (left) and confusion matrices of the final forest and of the forest + TF-IDF stack.*
 
@@ -209,7 +209,7 @@ Its CV score equals the full forest's with descriptions. Feeding the full forest
 
 Eight postings from the second snapshot (November 2026, never used for training) can be loaded with one click, and the app shows the employer's own label next to the prediction.
 
-![The app on a posting of the second snapshot](../reports/figures/f04_app_screenshot.png)
+![The app on a posting of the second snapshot](../../reports/figures/f04_app_screenshot.png)
 
 *Figure 4. The app on "Customer Service Advisor", an entry-level posting of the second snapshot. The final forest says experienced (P = 0.47 < 0.50). The words of the TF-IDF model and the stack's parts are shown below it; the saved forest + TF-IDF stack calls this posting entry-level.*
 
@@ -283,7 +283,7 @@ streamlit run app/streamlit_app.py                      # the app
 | Altynay Ayazbayeva | TF-IDF text model and contact masking (`src/text_prep.py`, `src/modeling.py`), stacking and the ablation (sections 3 and 6), company-grouped and extra-data checks, this report |
 | Alizhan Toleukhan | Continuity checks, threshold search and PR-AUC protocol (`src/evaluation.py`, section 5), decision file, hypothesis test, test evaluation and error analysis (sections 7–10), run-to-run variation, slides |
 
-Contributions at the Midterm and the Endterm are listed in `README.md`.
+Contributions at the Midterm and the Endterm are listed in `docs/methodology.md`.
 
 **AI tools.** Claude Code (Anthropic) was used throughout the Final stage. It drafted most of the new code (`src/text_prep.py`, `src/text_embed.py`, `src/modeling.py`, `src/evaluation.py`, `src/predict.py`, `src/train_final.py`, `app/streamlit_app.py`, the new tests), the Final notebook, this report and the slide builder, following our Endterm plan and the proctor's feedback. The team reviewed the code, re-ran the notebook and the tests, checked the numbers in this report and on the slides against the notebook outputs, and tried the app on new postings. No other AI tools were used. We are responsible for every result and can explain every part of the work.
 
