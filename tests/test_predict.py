@@ -6,7 +6,16 @@ import pytest
 
 from src import config
 from src.modeling import FEATURES
-from src.predict import BUNDLE_PATH, Posting, load_bundle, plain_text_to_html, predict, to_frame, validate
+from src.predict import (
+    BUNDLE_PATH,
+    Posting,
+    _torch_compat_unpickle,
+    load_bundle,
+    plain_text_to_html,
+    predict,
+    to_frame,
+    validate,
+)
 from src.text_prep import clean_description, clean_title
 
 
@@ -90,3 +99,28 @@ def test_saved_bundle_predicts_new_input():
     assert no_desc["ok"] and no_desc["model"] == bundle["no_description"]
     bad = predict(bundle, Posting(title=""))
     assert not bad["ok"] and bad["errors"]
+
+
+def test_load_bundle_handles_torch_version_without_torch(tmp_path, monkeypatch):
+    import importlib.util
+    import joblib
+    from joblib import numpy_pickle as npk
+
+    path = tmp_path / "bundle.joblib"
+    joblib.dump({"format": 1, "final": "m", "no_description": "m", "models": {}, "versions": {"torch": "2.15.0"}}, path)
+
+    real_find_class = npk.NumpyUnpickler.find_class
+    real_find_spec = importlib.util.find_spec
+
+    def fake_find_spec(name, *args, **kwargs):
+        if name in ("torch", "sentence_transformers"):
+            return None
+        return real_find_spec(name, *args, **kwargs)
+
+    monkeypatch.setattr(importlib.util, "find_spec", fake_find_spec)
+    with _torch_compat_unpickle():
+        assert npk.NumpyUnpickler.find_class(object(), "torch.torch_version", "TorchVersion") is str
+    assert npk.NumpyUnpickler.find_class is real_find_class
+
+    loaded = load_bundle(path)
+    assert loaded["versions"]["torch"] == "2.15.0"
