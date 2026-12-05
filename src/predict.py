@@ -16,14 +16,17 @@ Run from the project folder:
 """
 
 import argparse
+from contextlib import contextmanager
+from dataclasses import dataclass, field
 import html
+import importlib.util
 import json
+from pathlib import Path
 import re
 import time
-from dataclasses import dataclass, field
-from pathlib import Path
 
 import joblib
+from joblib import numpy_pickle as _joblib_np
 import numpy as np
 import pandas as pd
 
@@ -141,12 +144,73 @@ def to_frame(p: Posting) -> pd.DataFrame:
 
 # ------------------------------------------------------------------- the bundle
 
+
+def e5_available() -> bool:
+    """Return True when PyTorch and sentence-transformers are both importable."""
+    return (
+        importlib.util.find_spec("torch") is not None
+        and importlib.util.find_spec("sentence_transformers") is not None
+    )
+
+
+@contextmanager
+def _torch_compat_unpickle():
+    """Allow loading bundles whose metadata pickled ``torch.torch_version.TorchVersion`` without PyTorch."""
+    orig = _joblib_np.NumpyUnpickler.find_class
+
+    def compat_find_class(self, module, name):
+        if module == "torch.torch_version" and name == "TorchVersion" and importlib.util.find_spec("torch") is None:
+            return str
+        return orig(self, module, name)
+
+    _joblib_np.NumpyUnpickler.find_class = compat_find_class
+    try:
+        yield
+    finally:
+        _joblib_np.NumpyUnpickler.find_class = orig
+
+
+def _uses_embedding_features(est) -> bool:
+    """Return True if an estimator tree contains ``EmbeddingFeatures``."""
+    est = _inner(est)
+    if type(est).__name__ == "EmbeddingFeatures":
+        return True
+    for sub in getattr(est, "named_steps", {}).values():
+        if _uses_embedding_features(sub):
+            return True
+    for sub in getattr(est, "named_estimators_", {}).values():
+        if _uses_embedding_features(sub):
+            return True
+    for _, trans, _ in getattr(est, "transformers_", []) or getattr(est, "transformers", []):
+        if trans not in ("drop", "passthrough") and _uses_embedding_features(trans):
+            return True
+    return False
+
+
 def load_bundle(path: Path = BUNDLE_PATH) -> dict:
-    if not Path(path).exists():
-        raise FileNotFoundError(f"{path} not found. Train it first: python -m src.train_final")
-    bundle = joblib.load(path)
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} not found. Download it with `python -m src.download_model` "
+            "or train it locally with `python -m src.train_final`."
+        )
+    with _torch_compat_unpickle():
+        bundle = joblib.load(path)
     if bundle.get("format") != 1:
         raise ValueError("unknown model bundle format")
+    if not e5_available():
+        required = {bundle.get("final"), bundle.get("no_description")}
+        filtered = {}
+        for name, entry in bundle.get("models", {}).items():
+            if _uses_embedding_features(entry["estimator"]):
+                if name in required:
+                    raise RuntimeError(
+                        f"Required model {name!r} needs PyTorch and sentence-transformers. "
+                        "Install requirements-app.txt or select a non-embedding model."
+                    )
+                continue
+            filtered[name] = entry
+        bundle["models"] = filtered
     return bundle
 
 

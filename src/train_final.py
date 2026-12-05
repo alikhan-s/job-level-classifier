@@ -34,7 +34,7 @@ def versions() -> dict:
     out = {"python": platform.python_version()}
     for mod in ["numpy", "pandas", "sklearn", "torch", "transformers", "sentence_transformers", "streamlit"]:
         try:
-            out[mod] = __import__(mod).__version__
+            out[mod] = str(__import__(mod).__version__)
         except Exception:  # noqa: BLE001 - optional packages
             out[mod] = None
     return out
