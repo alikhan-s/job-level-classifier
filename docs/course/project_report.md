@@ -285,7 +285,7 @@ The same `split.csv` (seed 42) is reused at the Endterm and the Final, so the re
 
 ## 16. Endterm: ensembles, unsupervised analysis, MLP
 
-From `notebooks/Endterm_Experience_Level.ipynb` (all numbers copied from its outputs). Slides: `docs/slides/Endterm_Slides.pptx`.
+From `notebooks/Endterm_Experience_Level.ipynb` (all numbers copied from its outputs). Slides: `docs/course/slides/Endterm_Slides.pptx`.
 
 **Continuity.** The same `jobs_main.csv` (1761 rows, 22 features), the same `split.csv` (1408 train / 353 test; the notebook checks a sha256 fingerprint of its content), the same preprocessing pipeline, the same 5 folds, the same metric (macro-F1) and the same decision rule (highest mean CV macro-F1 on the training rows). The notebook refits the six Midterm models and stops if their cross-validation or test scores differ from the Midterm numbers.
 
@@ -342,7 +342,7 @@ python -m src.build_extra              # optional: rebuilds data/processed/jobs_
 python -m pytest                       # runs the tests
 jupyter nbconvert --to notebook --execute --inplace notebooks/Midterm_Experience_Level.ipynb
 jupyter nbconvert --to notebook --execute --inplace notebooks/Endterm_Experience_Level.ipynb
-python docs/slides/build_endterm_slides.py
+python docs/course/slides/build_endterm_slides.py
 ```
 
 `python -m src.collect_arbeitnow` adds a new raw snapshot and is the only step that uses the network. The build never overwrites `data/processed/split.csv`; if the set of postings changes, it stops with an error.
@@ -351,12 +351,12 @@ python docs/slides/build_endterm_slides.py
 
 | team member | contribution |
 |---|---|
-| Alikhan Serik | **Midterm:** API collector (`src/collect_arbeitnow.py`), raw loader and SHA-256 verification (`src/load_raw.py`), target mapping (`src/labels.py`), data card and source check (`DATA_CARD.md`), error analysis and student sensitivity check (Midterm notebook sections 1–4, 17–18, 20, 23–24). **Endterm:** MLP architecture search, epoch learning curves, early-stopping and random-seed stability checks (Section 5), unified CV comparison of all models, permutation importance and model decision freeze (`reports/chosen_model_endterm.json`, Sections 6a–6b, 6f, 6i), test-set evaluation and bootstrap confidence intervals (`reports/endterm_results.csv`, Section 7), Endterm slide deck generation (`docs/slides/build_endterm_slides.py`), Endterm defense slides 5 and 6. |
+| Alikhan Serik | **Midterm:** API collector (`src/collect_arbeitnow.py`), raw loader and SHA-256 verification (`src/load_raw.py`), target mapping (`src/labels.py`), data card and source check (`DATA_CARD.md`), error analysis and student sensitivity check (Midterm notebook sections 1–4, 17–18, 20, 23–24). **Endterm:** MLP architecture search, epoch learning curves, early-stopping and random-seed stability checks (Section 5), unified CV comparison of all models, permutation importance and model decision freeze (`reports/chosen_model_endterm.json`, Sections 6a–6b, 6f, 6i), test-set evaluation and bootstrap confidence intervals (`reports/endterm_results.csv`, Section 7), Endterm slide deck generation (`docs/course/slides/build_endterm_slides.py`), Endterm defense slides 5 and 6. |
 | Altynay Ayazbayeva | **Midterm:** Non-IT scope filter and sample audits (`src/it_filter.py`, `reports/it_filter_audit.md`), leakage checks (`src/leakage.py`, `reports/leakage_checks.md`), feature engineering (`src/features.py`, `src/text_utils.py`, `src/config.py`), EDA, DecisionTree and KNN tuning, feature-group ablation (Midterm notebook sections 5, 10b–10c, 12). **Endterm:** Pipeline `GridSearchCV` setup and re-tuned SVM with `gamma` (Section 2), RandomForest and GradientBoosting tuning, tree/stage curves and nested cross-validation (Section 3), unsupervised analysis with PCA and KMeans stability and error linkage (Section 4), Endterm defense slides 3 and 4. |
 | Alizhan Toleukhan | **Midterm:** Dataset build and fixed stratified split (`src/build_dataset.py`, `src/reports.py`, `data/processed/split.csv`), `pytest` suite (`tests/`), preprocessing pipeline (`ColumnTransformer`), metric validation, baselines, LogisticRegression and SVC tuning, company-grouped CV (`StratifiedGroupKFold`), Midterm test evaluation (Midterm notebook sections 6–9, 10a, 10d, 11, 13–16, 19, 21–22). **Endterm:** Continuity and Midterm reproduction checks (Section 1), second API snapshot and extra training data pipeline (`src/build_extra.py`, `reports/extra_data_report.md`), class-balancing experiments and learning curve (Section 6h), cross-model error analysis, 44 missed postings and threshold check (Sections 6c–6e, 6g), change log, conclusions, limitations and Final TF-IDF plan (Sections 8–9), Endterm defense slides 1, 2, 7 and 8. |
 
 AI tools:
 
 - All machine learning code, feature engineering, preprocessing pipelines, hyperparameter tuning, unsupervised analysis (PCA and KMeans), MLP experiments and error analysis were written and run by the team.
-- Claude Code (Anthropic), Midterm: used to assist with boilerplate `pytest` unit tests in `tests/`, `matplotlib` figure styling, `python-pptx` slide layout (`docs/slides/build_slides.py`) and polishing the English wording of the documentation.
-- Claude Code (Anthropic), Endterm: used to assist with `matplotlib` figure layout, formatting markdown tables, polishing the English prose in the notebook and report, and generating the `python-pptx` layout for `docs/slides/build_endterm_slides.py`, as well as cross-checking that reported numbers match the notebook outputs. No other AI tools were used, and the team is prepared to explain every part of the work independently.
+- Claude Code (Anthropic), Midterm: used to assist with boilerplate `pytest` unit tests in `tests/`, `matplotlib` figure styling, `python-pptx` slide layout (`docs/course/slides/build_slides.py`) and polishing the English wording of the documentation.
+- Claude Code (Anthropic), Endterm: used to assist with `matplotlib` figure layout, formatting markdown tables, polishing the English prose in the notebook and report, and generating the `python-pptx` layout for `docs/course/slides/build_endterm_slides.py`, as well as cross-checking that reported numbers match the notebook outputs. No other AI tools were used, and the team is prepared to explain every part of the work independently.

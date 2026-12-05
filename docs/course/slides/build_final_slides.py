@@ -1,8 +1,8 @@
-"""Build docs/slides/Final_Slides.pptx (Final defense deck, 11 slides, 16:9, about 10 minutes with the app demo).
+"""Build docs/course/slides/Final_Slides.pptx (Final defense deck, 11 slides, 16:9, about 10 minutes with the app demo).
 
 Run from anywhere (needs python-pptx, Pillow, pandas):
 
-    python docs/slides/build_final_slides.py
+    python docs/course/slides/build_final_slides.py
 
 Reuses the helpers and the layout check of build_slides.py (the Midterm deck). Figures are read from
 reports/figures/ (f01-f04, written by notebooks/Final_Text_Experience_Level.ipynb and the app screenshot).
@@ -27,7 +27,7 @@ from pptx.dml.color import RGBColor  # noqa: E402
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN  # noqa: E402
 from pptx.util import Inches  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent / "Final_Slides.pptx"
 B.N_SLIDES = 11
 B.FOOTER = "Experience level of non-IT job postings  |  Machine Learning Algorithms, Final"

@@ -1,8 +1,8 @@
-"""Build docs/slides/Endterm_Slides.pptx (Endterm defense deck, 8 slides, 16:9, 7-minute talk).
+"""Build docs/course/slides/Endterm_Slides.pptx (Endterm defense deck, 8 slides, 16:9, 7-minute talk).
 
 Run from anywhere:
 
-    python docs/slides/build_endterm_slides.py
+    python docs/course/slides/build_endterm_slides.py
 
 Reuses the helpers and the layout check of build_slides.py (the Midterm deck). The figures are
 read from reports/figures/ (files e01 ... e13, written by notebooks/Endterm_Experience_Level.ipynb).
