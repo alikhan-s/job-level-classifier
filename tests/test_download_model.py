@@ -57,7 +57,9 @@ def test_http_error_raises_clear_message(tmp_path):
 
 def test_rejects_html_response(tmp_path):
     dest = tmp_path / "final_model.joblib"
-    session = FakeSession(FakeResponse(200, b"<html>login</html>", headers={"Content-Type": "text/html; charset=utf-8"}))
+    session = FakeSession(
+        FakeResponse(200, b"<html>login</html>", headers={"Content-Type": "text/html; charset=utf-8"})
+    )
     with pytest.raises(RuntimeError, match="Content-Type"):
         dm.download_model(url="https://example.test/page", dest=dest, session=session)
     assert not dest.exists()

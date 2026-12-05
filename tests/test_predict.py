@@ -60,6 +60,7 @@ def test_to_frame_has_model_columns():
     assert row.loc[0, "city"] == "München"
 
 
+@pytest.mark.raw_data
 @pytest.mark.skipif(not (config.RAW_ARBEITNOW_DIR).exists(), reason="raw snapshot not present")
 def test_app_features_equal_training_features_for_real_postings():
     """Raw API fields of 40 dataset postings -> app path -> exactly the stored training features."""
@@ -84,6 +85,7 @@ def test_app_features_equal_training_features_for_real_postings():
         assert clean_description(got["description_text"]) == want["description_text"]
 
 
+@pytest.mark.model_bundle
 @pytest.mark.skipif(not BUNDLE_PATH.exists(), reason="models/final_model.joblib not trained yet")
 def test_saved_bundle_predicts_new_input():
     bundle = load_bundle()
@@ -103,6 +105,7 @@ def test_saved_bundle_predicts_new_input():
 
 def test_load_bundle_handles_torch_version_without_torch(tmp_path, monkeypatch):
     import importlib.util
+
     import joblib
     from joblib import numpy_pickle as npk
 

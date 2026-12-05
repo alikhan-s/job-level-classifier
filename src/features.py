@@ -19,8 +19,14 @@ import pandas as pd
 
 from src import config
 from src.leakage import is_level_tag
-from src.text_utils import (count_cues, count_list_items, detect_language,
-                            extract_years_experience, html_to_text, normalize)
+from src.text_utils import (
+    count_cues,
+    count_list_items,
+    detect_language,
+    extract_years_experience,
+    html_to_text,
+    normalize,
+)
 
 # (name, group, type, definition)
 FEATURE_SPECS = [

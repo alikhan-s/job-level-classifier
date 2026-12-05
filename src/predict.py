@@ -16,19 +16,19 @@ Run from the project folder:
 """
 
 import argparse
-from contextlib import contextmanager
-from dataclasses import dataclass, field
 import html
 import importlib.util
 import json
-from pathlib import Path
 import re
 import time
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from pathlib import Path
 
 import joblib
-from joblib import numpy_pickle as _joblib_np
 import numpy as np
 import pandas as pd
+from joblib import numpy_pickle as _joblib_np
 
 from src import config
 from src.features import build_features
@@ -116,7 +116,11 @@ def validate(p: Posting) -> tuple[list[str], list[str]]:
     it, why = is_it(title, parse_tags(p.tags))
     if it:
         warnings.append(f"This looks like an IT posting ({why}). The model was trained on non-IT postings only.")
-    if re.search(r"werkstudent|praktik|ausbildung|azubi|student|\bintern\b|internship|apprentice", title, re.IGNORECASE):
+    if re.search(
+        r"werkstudent|praktik|ausbildung|azubi|student|\bintern\b|internship|apprentice",
+        title,
+        re.IGNORECASE,
+    ):
         warnings.append("Student jobs, internships and apprenticeships were excluded from the training data; "
                         "the model was not trained to judge them.")
     return errors, warnings
@@ -299,9 +303,15 @@ def predict(bundle: dict, p: Posting) -> dict:
 
     # explanations: from the model used if it has a text / stacked part, otherwise from the first saved
     # comparison model that has one (so the app can always show what the text says)
-    usable = [name] + sorted(others, key=lambda o: bundle["models"][o]["inputs"] != ("all" if has_description else "title"))
+    usable = [name] + sorted(
+        others,
+        key=lambda o: bundle["models"][o]["inputs"] != ("all" if has_description else "title"),
+    )
     words_from = next((n for n in usable if _find_tfidf_lr(bundle["models"][n]["estimator"]) is not None), None)
-    comp_from = next((n for n in usable if hasattr(_inner(bundle["models"][n]["estimator"]), "named_estimators_")), None)
+    comp_from = next(
+        (n for n in usable if hasattr(_inner(bundle["models"][n]["estimator"]), "named_estimators_")),
+        None,
+    )
     return {
         "ok": True, "warnings": warnings,
         "label": "entry-level" if is_entry else "experienced",
@@ -333,7 +343,14 @@ def main(argv=None) -> int:
     posted = pd.Timestamp(args.posted_at) if args.posted_at else None
     res = predict(load_bundle(args.bundle), Posting(args.title, desc, args.company, args.location,
                                                     parse_tags(args.tags), args.remote, posted))
-    print(json.dumps(res, indent=2, ensure_ascii=False, default=lambda o: o.item() if isinstance(o, np.generic) else str(o)))
+    print(
+        json.dumps(
+            res,
+            indent=2,
+            ensure_ascii=False,
+            default=lambda o: o.item() if isinstance(o, np.generic) else str(o),
+        )
+    )
     return 0 if res["ok"] else 2
 
 

@@ -64,7 +64,7 @@ def check_level_tags(main: pd.DataFrame) -> dict:
 
 
 def check_description_echo(main: pd.DataFrame, texts: pd.Series) -> pd.DataFrame:
-    norm_types = main["job_types"].map(lambda l: {normalize(x) for x in l})
+    norm_types = main["job_types"].map(lambda vals: {normalize(x) for x in vals})
     rows = []
     for s in ECHO_STRINGS:
         rx = _whole_phrase(s)

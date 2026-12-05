@@ -1,0 +1,21 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+exclude = ["notebooks", "data", "models"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/streamlit_app.py" = ["E402"]
+"docs/course/slides/*.py" = ["E402", "E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "raw_data: tests requiring raw Arbeitnow API snapshots in data/raw/",
+    "model_bundle: tests requiring the trained model bundle at models/final_model.joblib",
+]

@@ -373,7 +373,9 @@ def slide_3(prs):
         "- All preprocessing sits inside one Pipeline; the 22 features become 78 columns.\n"
         "Hand over to Speaker 2: what the training rows showed us."))
     y0 = 1.45
-    num = lambda v: P(v, size=18, bold=True, color=ACCENT)
+
+    def num(v):
+        return P(v, size=18, bold=True, color=ACCENT)
     rows = [
         ["Step", "Rows", "Why rows drop"],
         ["Job objects from the API", num("7291"), "Everything the API returned (69 pages)"],

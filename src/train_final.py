@@ -21,8 +21,15 @@ import pandas as pd
 from joblib import Parallel, delayed
 
 from src import config
-from src.modeling import (RANDOM_STATE, SPLIT_FINGERPRINT, all_columns, build, candidates, load_split_data,
-                          no_description_candidates)
+from src.modeling import (
+    RANDOM_STATE,
+    SPLIT_FINGERPRINT,
+    all_columns,
+    build,
+    candidates,
+    load_split_data,
+    no_description_candidates,
+)
 
 ROOT = Path(config.PROJECT_ROOT)
 DECISION = ROOT / "reports" / "chosen_model_final.json"
