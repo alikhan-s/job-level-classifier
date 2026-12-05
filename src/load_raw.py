@@ -7,6 +7,7 @@ reports/vocab_tags.csv.
 
 import hashlib
 import json
+import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -68,10 +69,16 @@ def _to_utc_iso(ts) -> str | None:
 def load_arbeitnow(raw_root: Path | None = None, *, verbose: bool = True) -> pd.DataFrame:
     """One row per slug across all snapshots, keeping the first time it was seen."""
     raw_root = config.RAW_ARBEITNOW_DIR if raw_root is None else raw_root
+    snaps = snapshot_dirs(raw_root)
+    if not snaps:
+        raise FileNotFoundError(
+            f"No raw snapshots found in {raw_root}. "
+            "Collect them first with: python -m src.collect_arbeitnow"
+        )
     rows: dict[str, dict] = {}
     seen_in: dict[str, set] = defaultdict(set)
     n_objects = 0
-    for snapshot in snapshot_dirs(raw_root):
+    for snapshot in snaps:
         for entry, payload in iter_verified_pages(snapshot):
             for job in payload.get("data") or []:
                 n_objects += 1
@@ -119,7 +126,12 @@ def save_flat(df: pd.DataFrame, path: Path | None = None) -> None:
 
 
 def read_flat(path: Path | None = None) -> pd.DataFrame:
-    path = config.FLAT_CSV if path is None else path
+    path = config.FLAT_CSV if path is None else Path(path)
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} not found. Collect raw snapshots (`python -m src.collect_arbeitnow`) "
+            "and run `python -m src.load_raw` (or `python -m src.build_dataset`) first."
+        )
     df = pd.read_csv(path, encoding="utf-8")
     for col in LIST_COLUMNS:
         df[col] = df[col].map(json.loads)
@@ -155,14 +167,22 @@ def write_vocab_reports(df: pd.DataFrame) -> None:
     vocab_table(df["tags"]).to_csv(config.VOCAB_TAGS_CSV, index=False, encoding="utf-8")
 
 
-def main() -> None:
+def main() -> int:
+    if not snapshot_dirs(config.RAW_ARBEITNOW_DIR):
+        print(
+            f"No raw snapshots found in {config.RAW_ARBEITNOW_DIR}. "
+            "Run `python -m src.collect_arbeitnow` first. Nothing written.",
+            file=sys.stderr,
+        )
+        return 1
     df = load_arbeitnow(config.RAW_ARBEITNOW_DIR)
     save_flat(df)
     write_vocab_reports(df)
     print(f"Saved {config.FLAT_CSV.relative_to(config.PROJECT_ROOT)}, "
           f"{config.VOCAB_JOB_TYPES_CSV.relative_to(config.PROJECT_ROOT)}, "
           f"{config.VOCAB_TAGS_CSV.relative_to(config.PROJECT_ROOT)}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
