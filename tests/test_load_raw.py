@@ -83,3 +83,21 @@ def test_dedupe_keeps_earliest_and_drops_conflicts():
     assert sorted(kept["id"]) == ["b", "e"]
     assert stats == {"dup_groups": 1, "dup_rows_removed": 1, "conflict_groups": 1,
                      "conflict_rows": 2}
+
+
+def test_missing_raw_snapshots_raise_clear_error(tmp_path):
+    with pytest.raises(FileNotFoundError, match=r"python -m src\.collect_arbeitnow"):
+        load_arbeitnow(tmp_path / "missing_raw", verbose=False)
+
+
+def test_missing_flat_csv_raises_clear_error(tmp_path):
+    with pytest.raises(FileNotFoundError, match=r"python -m src\.collect_arbeitnow"):
+        read_flat(tmp_path / "arbeitnow_flat.csv")
+
+
+def test_build_dataset_without_raw_snapshots_prints_collect_hint(tmp_path, monkeypatch, capsys):
+    from src import config
+    monkeypatch.setattr(config, "RAW_ARBEITNOW_DIR", tmp_path / "empty_raw")
+    assert build_dataset.main([]) == 1
+    out = capsys.readouterr().out
+    assert "python -m src.collect_arbeitnow" in out

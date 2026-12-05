@@ -7,6 +7,7 @@ import pytest
 from src import config
 from src.modeling import FEATURES
 from src.predict import BUNDLE_PATH, Posting, load_bundle, plain_text_to_html, predict, to_frame, validate
+from src.text_prep import clean_description, clean_title
 
 
 def test_title_is_required():
@@ -70,7 +71,8 @@ def test_app_features_equal_training_features_for_real_postings():
                 assert pd.isna(a), (i, f)
             else:
                 assert str(a) == str(b) or (isinstance(b, (int, float)) and float(a) == float(b)), (i, f, a, b)
-        assert got["description_text"] == want["description_text"]
+        assert clean_title(got["title"]) == want["title"]
+        assert clean_description(got["description_text"]) == want["description_text"]
 
 
 @pytest.mark.skipif(not BUNDLE_PATH.exists(), reason="models/final_model.joblib not trained yet")
