@@ -3,5 +3,10 @@ __pycache__/
 .ipynb_checkpoints/
 *.zip
 data/interim/*.csv
+data/raw/
+data/raw_extra/
+models/final_model.joblib
 .pytest_cache/
+.ruff_cache/
 .streamlit/secrets.toml
+docs/course/Final_Report.html

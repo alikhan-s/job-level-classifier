@@ -214,7 +214,8 @@ def candidates(seed: int = RANDOM_STATE) -> dict:
             "description": "our own text model: TF-IDF of title and description + logistic regression"},
         "e5 + LR": {
             "make": e5, "tuned": True, "inputs": "all", "kind": "text",
-            "description": "pretrained multilingual-e5-small embeddings of title and description + logistic regression"},
+            "description": "pretrained multilingual-e5-small embeddings of title and description + logistic regression",
+        },
         "Stack: RF + TF-IDF": {
             "make": lambda: make_stack({"tfidf": tfidf()}, seed=seed), "tuned": True, "inputs": "all",
             "kind": "combined", "description": "structured RandomForest and TF-IDF text model, combined by stacking"},
@@ -223,7 +224,9 @@ def candidates(seed: int = RANDOM_STATE) -> dict:
             "kind": "combined", "description": "structured RandomForest and e5 text model, combined by stacking"},
         "Stack: RF + TF-IDF + e5": {
             "make": lambda: make_stack({"tfidf": tfidf(), "e5": e5()}, seed=seed), "tuned": True, "inputs": "all",
-            "kind": "combined", "description": "structured RandomForest, TF-IDF and e5 text models, combined by stacking"},
+            "kind": "combined",
+            "description": "structured RandomForest, TF-IDF and e5 text models, combined by stacking",
+        },
     }
 
 
@@ -247,7 +250,8 @@ def no_description_candidates(seed: int = RANDOM_STATE) -> dict:
     }
 
 
-E5_C = 0.03  # inverse regularisation of the logistic regression on e5 embeddings (chosen in the Final notebook, section 4)
+# Inverse regularisation of LogisticRegression on e5 embeddings (chosen in Final notebook, section 4)
+E5_C = 0.03
 
 
 def build(spec: dict):

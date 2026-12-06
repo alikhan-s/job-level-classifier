@@ -3,8 +3,14 @@ import math
 import pandas as pd
 import pytest
 
-from src.features import (FORBIDDEN, assert_allowed_features, build_features, city_from_location,
-                          feature_names, feature_specs)
+from src.features import (
+    FORBIDDEN,
+    assert_allowed_features,
+    build_features,
+    city_from_location,
+    feature_names,
+    feature_specs,
+)
 
 ROWS = [
     {"id": "a", "source": "arbeitnow", "title": "Junior Sales Assistant (m/w/d)",

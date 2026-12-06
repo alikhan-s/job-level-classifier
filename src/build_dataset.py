@@ -22,13 +22,19 @@ from pathlib import Path
 import pandas as pd
 
 from src import config
-from src.features import (build_features, city_from_location, is_non_place, raw_city,
-                          read_feature_columns, write_feature_columns)
+from src.features import (
+    build_features,
+    city_from_location,
+    is_non_place,
+    raw_city,
+    read_feature_columns,
+    write_feature_columns,
+)
 from src.labels import label_posting, print_mapping_summary
 from src.leakage import write_leakage_report
+from src.load_raw import load_arbeitnow, read_manifest, save_flat, snapshot_dirs, write_vocab_reports
 from src.reports import write_audit, write_label_and_tag_reports, write_mapping_report
-from src.load_raw import load_arbeitnow, read_manifest, save_flat, snapshot_dirs, \
-    write_vocab_reports
+from src.text_prep import clean_description, clean_title
 from src.text_utils import html_to_text, normalize
 
 LABELS = ["entry", "experienced", "student", "conflict", "none"]
@@ -208,13 +214,13 @@ def output_table(rows: pd.DataFrame, feats: pd.DataFrame, y_value=None) -> pd.Da
     out = pd.DataFrame({
         "id": rows["id"].to_numpy(),
         "source": rows["source"].to_numpy(),
-        "title": rows["title"].to_numpy(),
+        "title": rows["title"].map(clean_title).to_numpy(),
         "company_name": rows["company_name"].to_numpy(),
         "location": rows["location"].to_numpy(),
         "tags": rows["tags"].map(lambda v: json.dumps(list(v), ensure_ascii=False)).to_numpy(),
         "created_at_utc": rows["created_at_utc"].to_numpy(),
         "url": rows["url"].to_numpy(),
-        "description_text": rows["description_text"].to_numpy(),
+        "description_text": rows["description_text"].map(clean_description).to_numpy(),
         "label": rows["label"].to_numpy(),
     })
     out["y"] = (out["label"] == "entry").astype(int) if y_value is None else y_value

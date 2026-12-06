@@ -6,7 +6,17 @@ import pytest
 
 from src import config
 from src.modeling import FEATURES
-from src.predict import BUNDLE_PATH, Posting, load_bundle, plain_text_to_html, predict, to_frame, validate
+from src.predict import (
+    BUNDLE_PATH,
+    Posting,
+    _torch_compat_unpickle,
+    load_bundle,
+    plain_text_to_html,
+    predict,
+    to_frame,
+    validate,
+)
+from src.text_prep import clean_description, clean_title
 
 
 def test_title_is_required():
@@ -50,6 +60,7 @@ def test_to_frame_has_model_columns():
     assert row.loc[0, "city"] == "München"
 
 
+@pytest.mark.raw_data
 @pytest.mark.skipif(not (config.RAW_ARBEITNOW_DIR).exists(), reason="raw snapshot not present")
 def test_app_features_equal_training_features_for_real_postings():
     """Raw API fields of 40 dataset postings -> app path -> exactly the stored training features."""
@@ -70,9 +81,11 @@ def test_app_features_equal_training_features_for_real_postings():
                 assert pd.isna(a), (i, f)
             else:
                 assert str(a) == str(b) or (isinstance(b, (int, float)) and float(a) == float(b)), (i, f, a, b)
-        assert got["description_text"] == want["description_text"]
+        assert clean_title(got["title"]) == want["title"]
+        assert clean_description(got["description_text"]) == want["description_text"]
 
 
+@pytest.mark.model_bundle
 @pytest.mark.skipif(not BUNDLE_PATH.exists(), reason="models/final_model.joblib not trained yet")
 def test_saved_bundle_predicts_new_input():
     bundle = load_bundle()
@@ -88,3 +101,29 @@ def test_saved_bundle_predicts_new_input():
     assert no_desc["ok"] and no_desc["model"] == bundle["no_description"]
     bad = predict(bundle, Posting(title=""))
     assert not bad["ok"] and bad["errors"]
+
+
+def test_load_bundle_handles_torch_version_without_torch(tmp_path, monkeypatch):
+    import importlib.util
+
+    import joblib
+    from joblib import numpy_pickle as npk
+
+    path = tmp_path / "bundle.joblib"
+    joblib.dump({"format": 1, "final": "m", "no_description": "m", "models": {}, "versions": {"torch": "2.15.0"}}, path)
+
+    real_find_class = npk.NumpyUnpickler.find_class
+    real_find_spec = importlib.util.find_spec
+
+    def fake_find_spec(name, *args, **kwargs):
+        if name in ("torch", "sentence_transformers"):
+            return None
+        return real_find_spec(name, *args, **kwargs)
+
+    monkeypatch.setattr(importlib.util, "find_spec", fake_find_spec)
+    with _torch_compat_unpickle():
+        assert npk.NumpyUnpickler.find_class(object(), "torch.torch_version", "TorchVersion") is str
+    assert npk.NumpyUnpickler.find_class is real_find_class
+
+    loaded = load_bundle(path)
+    assert loaded["versions"]["torch"] == "2.15.0"

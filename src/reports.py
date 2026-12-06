@@ -20,8 +20,7 @@ import pandas as pd
 
 from src import config
 from src.it_filter import _md_table, apply_filter, audit_markdown
-from src.labels import ENTRY, EXPERIENCED, KEYWORDS, STUDENT, categorize, label_posting, \
-    mapping_table
+from src.labels import ENTRY, EXPERIENCED, KEYWORDS, STUDENT, categorize, label_posting, mapping_table
 from src.text_utils import normalize
 
 
@@ -88,8 +87,8 @@ def write_audit(flat: pd.DataFrame) -> pd.DataFrame:
 # Co-occurrence of level categories inside one posting
 # ---------------------------------------------------------------------------
 def label_cooccurrence_markdown(flat: pd.DataFrame) -> str:
-    cats = flat["job_types"].map(lambda l: [categorize(s) for s in l])
-    n = {c: cats.map(lambda l, c=c: sum(x == c for x in l)) for c in (ENTRY, EXPERIENCED, STUDENT)}
+    cats = flat["job_types"].map(lambda vals: [categorize(s) for s in vals])
+    n = {c: cats.map(lambda vals, c=c: sum(x == c for x in vals)) for c in (ENTRY, EXPERIENCED, STUDENT)}
     cells = [
         ("ENTRY + STUDENT", (n[ENTRY] > 0) & (n[STUDENT] > 0)),
         ("EXPERIENCED + STUDENT", (n[EXPERIENCED] > 0) & (n[STUDENT] > 0)),
@@ -119,7 +118,7 @@ def label_cooccurrence_markdown(flat: pd.DataFrame) -> str:
         "",
         "Posting counts per ENTRY string (a posting can contain several): " + ", ".join(
             f"{k} {v}" for k, v in _ranked(Counter(
-                s for l in flat["job_types"] for s in {x.strip().lower() for x in l}
+                s for vals in flat["job_types"] for s in {x.strip().lower() for x in vals}
                 if categorize(s) == ENTRY))) + "\n",
         "## Co-occurrence table\n",
         "| combination | postings | label of these postings |", "|---|---|---|",
